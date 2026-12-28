@@ -27,7 +27,6 @@ const common = { name, email, source_page: optional(200), message: optional(4000
 export const leadSchema = z.discriminatedUnion('kind', [
   z.object({ ...common, kind: z.literal('contact'), phone: phone.or(z.literal('').transform(() => undefined)), subject: optional(160), message: z.string().trim().min(1, 'Write a short message.').max(4000, 'This is too long.') }),
   z.object({ ...common, kind: z.literal('quote'), phone, company: optional(160), space_type, team_size, start_date: date('Choose a start date.').or(z.literal('').transform(() => undefined)) }),
-  z.object({ ...common, kind: z.literal('booking'), phone, space_type, team_size, start_date: date('Choose a date.') }),
   z.object({ ...common, kind: z.literal('tour'), phone, tour_date: date('Choose a date.'), tour_window: z.enum(['morning', 'afternoon', 'evening'], 'Choose a time.') }),
 ])
 

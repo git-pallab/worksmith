@@ -1,0 +1,36 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ActionForm } from '@/components/app/form'
+import { Badge, btn, btnQuiet, Card, Field, input, PageTitle, Rows } from '@/components/app/kit'
+import { requireStaff } from '@/lib/auth'
+import { fmtBoth, isoDay, money, parseRange, whenText, words } from '@/lib/format'
+import { netPaid, type Payment } from '@/lib/staff'
+import { userClient } from '@/lib/supabase/server'
+import { checkIn, moveBooking, recordPayment, staffCancel } from '../../../actions'
+
+export default async function Booking({ params }: PageProps<'/staff/bookings/[id]'>) {
+  await requireStaff()
+  const { id } = await params, db = await userClient()
+  const { data: b } = await db.from('bookings').select('*, space_types(name, pool), booking_items(id, space_id, spaces(name, space_type)), payments(*), cancellation_requests(*)').eq('id', id).maybeSingle()
+  if (!b) notFound()
+  const items = b.booking_items as { id: string; space_id: string; spaces: { name: string; space_type: string } }[], payments = b.payments as Payment[]
+  const paid = netPaid(payments), { start, end } = parseRange(b.during), now = new Date(), open = b.status === 'confirmed'
+  const { data: busy } = open ? await db.from('booking_items').select('space_id').eq('active', true).overlaps('during', b.during) : { data: [] }
+  const { data: same } = open && items[0] ? await db.from('spaces').select('id, name').eq('space_type', items[0].spaces.space_type).eq('active', true).order('name') : { data: [] }
+  const taken = new Set(busy?.map(x => x.space_id)), free = (same ?? []).filter(x => !taken.has(x.id)).sort((x, y) => x.name.localeCompare(y.name, 'en', { numeric: true }))
+  const pending = (b.cancellation_requests as { status: string }[]).some(r => r.status === 'pending')
+  return (
+    <>
+      <PageTitle action={<span className="flex gap-2"><Badge value={b.status} />{open && paid < b.amount_paise && <Badge value="unpaid" />}</span>}>{b.ref}: {b.customer_name}</PageTitle>
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <Card title="Details"><Rows items={[['Space', b.space_types.name], ['When', whenText(b.during)], ['Phone', b.customer_phone && <a href={`tel:${b.customer_phone}`} className="text-brand">{b.customer_phone}</a>], ['Email', b.customer_email], ['Booked', `${fmtBoth(b.created_at)}, ${words(b.source)}`], ['Checked in', b.checked_in_at && fmtBoth(b.checked_in_at)], ['Notes', b.notes]]} />
+          {open && !b.checked_in_at && isoDay(start) <= isoDay(now) && end > now && <ActionForm action={checkIn} className="mt-4"><input type="hidden" name="id" value={id} /><button className={btn}>Check in</button></ActionForm>}</Card>
+        <Card title="Payment"><Rows items={[['Total', money(b.amount_paise)], ['GST included', money(b.gst_paise)], ...payments.map(p => [`${words(p.kind)} (${words(p.method)}), ${fmtBoth(p.created_at)}`, `${p.kind === 'refund' ? '−' : ''}${money(p.amount_paise)}`] as [string, string])]} />
+          {open && paid < b.amount_paise && <ActionForm action={recordPayment} className="mt-4 grid gap-3 sm:grid-cols-2"><input type="hidden" name="id" value={id} /><Field label="Paid by"><select name="method" className={input}><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option></select></Field><Field label="Reference (optional)"><input name="reference" maxLength={120} className={input} /></Field><button className={`${btn} sm:col-span-2`}>Record {money(b.amount_paise - paid)}</button></ActionForm>}</Card>
+        <Card title={items.length > 1 ? 'Desks' : 'Space'}><ul className="space-y-3">{items.map(i => <li key={i.id} className="flex flex-wrap items-center justify-between gap-3"><span className="font-medium">{i.spaces.name}</span>{open && free.length > 0 && <ActionForm action={moveBooking} className="flex flex-wrap gap-2"><input type="hidden" name="item" value={i.id} /><select name="space" aria-label={`Move ${i.spaces.name} to`} className={`${input} w-auto!`}>{free.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select><button className={btnQuiet}>Move</button></ActionForm>}</li>)}</ul></Card>
+        {open && (pending ? <Card title="Cancellation"><p>The customer has asked to cancel. <Link href="/staff/cancellations/" className="font-semibold text-brand underline">Review the request</Link></p></Card>
+          : <Card title="Cancel this booking"><ActionForm action={staffCancel} confirm="Cancel this booking?" className="grid gap-3"><input type="hidden" name="id" value={id} /><Field label="Reason"><input name="reason" className={input} /></Field><Field label={`Refund in rupees (up to ${money(paid)})`}><input name="refund" inputMode="decimal" defaultValue="0" className={input} /></Field><button className={btnQuiet}>Cancel booking</button></ActionForm></Card>)}
+      </div>
+    </>
+  )
+}

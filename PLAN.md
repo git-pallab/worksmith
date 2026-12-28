@@ -68,9 +68,9 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storag
 
 ## Build phases
 
-1. **Website and leads (built, not yet live):** all public pages in the current design; quote, tour, booking request and contact forms saving to the database. "Book Space" sends a request until phase 3 adds live availability.
-2. **Sign-in, inventory and dashboards:** roles, spaces and prices, the lead pipeline, tours and quotes.
-3. **Booking:** live availability, holds, walk-ins, Razorpay, cancellation requests.
+1. **Website and leads (built, not yet live):** all public pages in the current design; quote, tour and contact forms saving to the database.
+2. **Sign-in, inventory and dashboards (built, demo data):** roles, spaces and prices, the lead pipeline, tours and quotes.
+3. **Booking (built, demo payment):** live availability, holds, walk-ins, cancellation requests. Razorpay replaces the demo payment once Worksmith has an account.
 4. **GST invoices and memberships:** invoices, dues, refunds, contracts, renewals, company accounts, included room hours.
 5. **Front desk and community:** QR check-in, visitor log, tickets, announcements, events.
 6. **Content and launch:** blog editor, post migration, redirects, sitemap, domain switch. WordPress stays live until this point.
@@ -81,18 +81,31 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 
 | Item | Needed for |
 |---|---|
-| A new Supabase project for Worksmith | Phase 1 going live |
-| Count of flexible and dedicated desks; list of rooms and cabins with capacity | Phase 2 |
-| Hourly rates for each room and the podcast studio, and minimum duration | Phase 3 |
-| Razorpay account (KYC approved) | Phase 3 |
-| Weekend and holiday hours; the site only states 9 AM to 6 PM for day passes and 24/7 for monthly members | Phase 3 |
+| Real desk, room and cabin counts, with capacity (dummy values now) | Going live |
+| Real prices, hourly rates and minimum duration (dummy values now) | Going live |
+| Razorpay account (KYC approved) | Going live with online payment |
+| Weekend and holiday hours; the site only states 9 AM to 6 PM for day passes and 24/7 for monthly members | Going live |
 | GSTIN, legal name, invoice number format, and whether listed prices include GST | Phase 4 |
-| Domain DNS access and an email sending address | Phase 1 emails, phase 6 switch |
+| Domain DNS access and an email sending address | Login codes and emails, phase 6 switch |
 
 ## To settle
 
-- The FAQ says hot desks need no advance booking. With online booking it should read: "Book online to guarantee a desk; walk-ins are welcome if desks are free."
-- The current Terms say day passes are non-refundable unless Worksmith agrees otherwise. That fits the staff-decides rule; checkout should state it clearly before payment.
 - The footer's social icons have no links on the current site, so they are left out until the addresses are provided.
 - The Solo Creator Pass (₹500/day) and Creative Collective (₹3,500/week) both list "use of meeting rooms". The weekly plan says 4 hours; the daily pass gives no limit and needs one.
 - The Team Synergy Pack says "free use of conference rooms" with no limit. It needs a monthly hour allowance.
+
+## Running it
+
+- `npm run dev` starts the app. Settings go in `.env.local`; `.env.example` lists them.
+- `npm run db:migrate` applies new files from `supabase/migrations`. Never edit a file that has already been applied; add a new one.
+- `npm run test:db` tests the booking and permission rules in a temporary database.
+- `npm run demo:load` creates or resets the demo accounts and activity. Logins are written to `DEMO-LOGINS.local.md`, which is not committed.
+
+**Changing the dummy data:** sign in as Admin. Spaces & prices holds prices, desks, rooms and capacity. Settings holds opening hours, open days, holidays, GST and hold time.
+
+**Before real customers use it:**
+1. Create a real Admin account (People > Add staff), and set real prices and spaces.
+2. Run `npm run demo:clear`. It also removes the demo Admin, so do step 1 first.
+3. Connect Razorpay.
+4. Set up an email sending service in Supabase (Authentication > Emails) and include `{{ .Token }}` in the Magic Link template, so customers receive the code.
+5. Set `DEMO_MODE=false`. While it is true, login codes are shown on screen, so anyone can sign in as any customer, and bookings are confirmed without money.

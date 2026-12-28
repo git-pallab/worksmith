@@ -1,4 +1,6 @@
 import Image from 'next/image'
+import { getPrices } from '@/lib/catalog'
+import { money } from '@/lib/format'
 import { amenities, experiences, faqs, plans, site } from '@/lib/site'
 import { spaceHref, spaces } from '@/lib/spaces'
 import { LeadForm } from './lead-form'
@@ -38,8 +40,9 @@ export const Experience = ({ link }: { link?: boolean }) => (
   </section>
 )
 
-export const SpaceGrid = () => (
-  <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+export const SpaceGrid = async () => {
+  const prices = await getPrices()
+  return <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
     {spaces.map(s => (
       <li key={s.slug} className="grid grid-cols-[38%_1fr] bg-mist sm:flex sm:flex-col">
         <div className="relative min-h-44 sm:h-68">
@@ -47,22 +50,23 @@ export const SpaceGrid = () => (
           <p className="absolute top-2 left-2 rounded-full bg-brand px-3 py-1 text-xs text-white sm:top-5 sm:left-5 sm:px-4 sm:py-1.5 sm:text-sm">{s.tag}</p>
           <span className="absolute right-5 -bottom-9 hidden size-18 sm:grid place-items-center rounded-full bg-brand"><Icon name={`w-${s.slug}`} className="size-10" /></span>
         </div>
-        <div className="flex flex-1 flex-col p-4 sm:p-6"><h3 className="text-xl sm:pr-20 sm:text-2xl">{s.name}</h3><p className="my-2 flex-1 text-sm leading-5 text-body sm:my-4 sm:text-base sm:leading-6">{s.text}</p><TextLink href={spaceHref(s)}>{s.checkout === 'instant' ? 'Book Now' : 'Get Quote'}<span className="sr-only"> for {s.name}</span></TextLink></div>
+        <div className="flex flex-1 flex-col p-4 sm:p-6"><h3 className="text-xl sm:pr-20 sm:text-2xl">{s.name}</h3>{prices?.[s.slug] !== undefined && <p className="mt-1 font-semibold">{money(prices[s.slug])} <span className="font-normal text-body">/ {['flexible-desks', 'day-passes'].includes(s.slug) ? 'day' : 'hour'}</span></p>}<p className="my-2 flex-1 text-sm leading-5 text-body sm:my-4 sm:text-base sm:leading-6">{s.text}</p><TextLink href={spaceHref(s)}>{s.checkout === 'instant' ? 'Book Now' : 'Get Quote'}<span className="sr-only"> for {s.name}</span></TextLink></div>
       </li>
     ))}
   </ul>
-)
+}
 
-export function Plans() {
+export async function Plans() {
+  const prices = await getPrices()
   const [top, ...rest] = plans
   const card = (p: (typeof plans)[number], cls: string, dark = false) => (
     <article key={p.name} className={`flex flex-col p-6 sm:p-8 ${cls}`}>
       {dark && <p className="mx-auto mb-5 rounded-full bg-brand px-7 py-3 text-sm">Top Plan</p>}
       <h3 className={`text-2xl lg:text-3xl ${dark ? 'text-center' : ''}`}>{p.name}</h3>
       <p className={`mt-4 ${dark ? 'text-center text-body-dark' : 'text-body'}`}>{p.text}</p>
-      <p className={`mt-5 ${dark ? 'text-center' : ''}`}><span className="text-4xl font-bold">₹{p.price}</span> / {p.per}</p>
+      {prices?.[p.priceKey] !== undefined && <p className={`mt-5 ${dark ? 'text-center' : ''}`}><span className="text-4xl font-bold">{money(prices[p.priceKey])}</span> / {p.per}</p>}
       <ul className="my-7 flex-1 space-y-3 text-[0.95rem] font-medium">{p.items.map(i => <li key={i} className="flex gap-3.5"><svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#d50100" /><path d="m5.8 10.3 2.8 2.8 5.6-6" fill="none" stroke="#fff" strokeWidth="2" /></svg>{i}</li>)}</ul>
-      <Button href={`/get-quote/?space=${p.space}`}>Get Quote<span className="sr-only"> for {p.name}</span></Button>
+      <Button href={p.space === 'day-passes' ? '/booking-space/?space=day-passes' : `/get-quote/?space=${p.space}`}>{p.space === 'day-passes' ? 'Book Now' : 'Get Quote'}<span className="sr-only"> for {p.name}</span></Button>
     </article>
   )
   return (

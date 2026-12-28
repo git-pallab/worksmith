@@ -25,10 +25,6 @@ const forms: Record<LeadKind, { fields: Field[]; button: string; done: string }>
     fields: [f.name, f.email, f.phone, { name: 'company', label: 'Company', autoComplete: 'organization' }, f.space, f.people, { name: 'start_date', label: 'Preferred Start Date', type: 'date', wide: true }, { name: 'message', label: 'Anything Else We Should Know?', type: 'textarea' }],
     button: 'Request Quote', done: 'Our team will prepare your quote and contact you.',
   },
-  booking: {
-    fields: [f.name, f.email, f.phone, { name: 'start_date', label: 'Date', type: 'date', required: true }, f.space, f.people, { name: 'message', label: 'Preferred Time and Other Requests', type: 'textarea' }],
-    button: 'Request Booking', done: 'This is a request, not a confirmed booking yet. Our team will check availability and contact you.',
-  },
   tour: {
     fields: [f.name, f.email, { ...f.phone, wide: true }, { name: 'tour_date', label: 'Preferred Date', type: 'date', required: true }, { name: 'tour_window', label: 'Preferred Time', required: true, options: [['morning', 'Morning (9 AM - 12 PM)'], ['afternoon', 'Afternoon (12 - 3 PM)'], ['evening', 'Evening (3 - 6 PM)']] }, { name: 'message', label: 'What Would You Like to See?', type: 'textarea' }],
     button: 'Request Tour', done: 'Our team will contact you to confirm the time of your visit.',

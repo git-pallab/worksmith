@@ -5,7 +5,7 @@ import { createDb } from './db.mjs'
 const db = await createDb()
 const ids = { admin: crypto.randomUUID(), reception: crypto.randomUUID(), member: crypto.randomUUID() }
 for (const [role, id] of Object.entries(ids)) {
-  await db.query('insert into auth.users values ($1)', [id])
+  await db.query('insert into auth.users values ($1, $2)', [id, role + '@test.in'])
   await db.query('update public.profiles set role = $1 where id = $2', [role, id])
 }
 const as = (role, uid, sql, params) => db.transaction(async tx => {
