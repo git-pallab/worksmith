@@ -72,7 +72,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storag
 2. **Sign-in, inventory and dashboards (built, demo data):** roles, spaces and prices, the lead pipeline, tours and quotes.
 3. **Booking (built, demo payment):** live availability, holds, walk-ins, cancellation requests. Razorpay replaces the demo payment once Worksmith has an account.
 4. **GST invoices and memberships (built, sample GST details):** invoices, dues, refunds, contracts, renewals, company accounts, included room hours. Invoices are printed or saved as PDF from the browser; emailing them follows with the email service.
-5. **Front desk and community:** QR check-in, visitor log, tickets, announcements, events.
+5. **Front desk and community (built, demo data):** QR check-in, visitor log, tickets, announcements, events. Everything is shown inside the app; emailing replies and invitations follows with the email service.
 6. **Content and launch:** blog editor, post migration, redirects, sitemap, domain switch. WordPress stays live until this point.
 
 WhatsApp is added after launch. The site can go live after phase 3 if phases 4 and 5 should follow later.
@@ -93,6 +93,7 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 
 - The footer's social icons have no links on the current site, so they are left out until the addresses are provided.
 - The Solo Creator Pass (₹500/day) and Creative Collective (₹3,500/week) both list "use of meeting rooms". The weekly plan says 4 hours; the daily pass gives no limit and needs one.
+- How long to keep visitors' names and phone numbers. Nothing is deleted automatically yet.
 - The Team Synergy Pack says "free use of conference rooms" with no limit. It needs a monthly hour allowance.
 
 ## How billing works
@@ -102,6 +103,14 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 - GST is always split into CGST and SGST, because the service is supplied at the building in Telangana. **Worksmith's accountant should confirm** this (especially for virtual offices), the SAC code 997212, and that invoicing on payment suits them.
 - Included room hours work for meeting and conference rooms; Admin chooses which in Spaces & prices. A booking is covered in full or not at all.
 - The deposit is written in the contract only. The app does not track whether it was received or returned.
+
+## How the front desk works
+
+- Customers show a QR code: one on each booking, and a personal pass under More > My pass. The code is only the address of a staff page, so it shows nothing to anyone who is not signed in as staff. Reception scans it with a phone camera, or with a USB scanner into the Find box on Today. Without a code, Find also takes a name, phone, email or booking number.
+- Members are checked in once a day from their pass. Bookings are checked in separately, one by one.
+- Customers can invite visitors for days when they have a confirmed booking or an active membership, up to 20 a day. Reception marks arrivals and departures, and logs people who come without an invitation.
+- A ticket is "to answer" after the customer writes and "waiting for customer" after staff reply. Staff notes are never sent to the customer. Staff can also raise tickets of their own, which customers do not see.
+- Announcements and events can be for all signed-in customers or for members only. Event seats cannot be overbooked.
 
 ## Running it
 
@@ -114,7 +123,7 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 
 **Before real customers use it:**
 1. Create a real Admin account (People > Add staff), and set real prices and spaces.
-2. Run `npm run demo:clear`. It also removes the demo Admin, so do step 1 first.
+2. Run `npm run demo:clear`. It also removes the demo Admin, so do step 1 first. Announcements, events, visitors and tickets written with the demo logins are removed too, so write the real ones with real accounts.
 3. In Settings, enter the legal name, GSTIN and address, and replace the sample contract terms. Do this after step 2, which removes the sample GSTIN.
 4. Connect Razorpay.
 5. Set up an email sending service in Supabase (Authentication > Emails) and include `{{ .Token }}` in the Magic Link template, so customers receive the code.

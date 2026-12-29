@@ -13,6 +13,7 @@ export function paise(raw: string) {
 export async function done(error: { message: string; code?: string } | null, ok: string): Promise<Result> {
   if (error) return { error: explain(error) }
   revalidatePath('/staff', 'layout')
+  revalidatePath('/account', 'layout')
   return { ok }
 }
 export async function call(fn: string, args: object, ok: string) {

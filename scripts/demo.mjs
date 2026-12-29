@@ -14,8 +14,16 @@ const db = await connect(env)
 const auth = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } }).auth.admin
 const q = async (sql, p) => (await db.query(sql, p)).rows
 
+// Announcements and events have no customer, so the demo ones are known by their ids.
+const demoId = n => `00000000-0000-4000-8000-0000000000${n}`, news = [demoId(11), demoId(12)], events = [demoId(21), demoId(22)]
+
 async function removeAll() {
   await db.query('begin')
+  await db.query(`create temp table demo_users on commit drop as select id from auth.users where email like '%' || $1::text`, [domain])
+  await db.query('delete from public.visitors where host_id in (select id from demo_users) or created_by in (select id from demo_users)')
+  await db.query('delete from public.tickets where user_id in (select id from demo_users) or (user_id is null and id in (select ticket_id from public.ticket_messages where author in (select id from demo_users)))')
+  await db.query('delete from public.announcements where id = any($1) or created_by in (select id from demo_users)', [news])
+  await db.query('delete from public.events where id = any($1) or created_by in (select id from demo_users)', [events])
   // Demo invoices, contracts and companies, in the order their links allow. Real ones are never touched.
   await db.query(`create temp table demo_companies on commit drop as select company_id id from public.company_members where is_owner and email like '%' || $1::text`, [domain])
   await db.query(`create temp table demo_invoices on commit drop as select id from public.invoices where buyer_email like '%' || $1::text
@@ -108,6 +116,34 @@ try {
     const m2 = await contract({ email: mail(people[5]), contact: people[5], company: 'Shah Exports', address: 'Madhapur, Hyderabad', description: 'MD Cabin for 4 people', quantity: 1, price_paise: 3500000, start: ago(160), months: 6, room_hours: 10, deposit_paise: 7000000, spaces: await space('MD Cabin 1') }, people[5])
     await settle(m2, 1)
     await contract({ email: mail(people[1]), contact: people[1], company: 'Iyer Analytics', description: 'Dedicated desks for 12 people', quantity: 12, price_paise: 749900, start: open[5], months: 11, room_hours: 12, spaces: await space(...Array.from({ length: 12 }, (_, i) => `Desk D ${i + 11}`)) })
+
+    // Front desk and community.
+    const act = who => q(`select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)`, [ids[who], JSON.stringify({ sub: ids[who], role: 'authenticated' })])
+    const today = india(0).toISOString().slice(0, 10)
+    await act('customer')
+    await q(`select public.invite_visitor('Priya Menon', '+919800000004', $1, '11:30', 'Design review')`, [today])
+    await q(`select public.invite_visitor('Rohit Desai', null, $1, '15:00', 'Interview')`, [today])
+    await q(`select public.invite_visitor('Anita George', '+919800000005', $1, null, 'Client meeting')`, [open.find(d => d > today)])
+    const ticket = async (...p) => (await q('select public.open_ticket($1, $2, $3) id', p))[0].id
+    await ticket('internet', 'Wi-Fi is slow near the windows', 'Video calls keep dropping at desks D 1 and D 2 since yesterday afternoon.')
+    const t2 = await ticket('access', 'Extra key for our lockers', 'Could we get a second key for the lockers next to our desks?')
+    await act('reception')
+    await q('select public.reply_ticket($1, $2, true)', [t2, 'Spare keys are in the office drawer.'])
+    await q('select public.reply_ticket($1, $2)', [t2, 'Of course. A second key is waiting for you at reception.'])
+    const [walkIn] = await q(`select public.log_visitor('Suresh Babu', '+919800000006', 'Shah Exports', 'Delivery') id`)
+    await q('select public.visitor_arrived(id) from public.visitors where host_id = $1 and name = $2 and expected_on = $3', [ids.customer, 'Priya Menon', today])
+    await q('select public.visitor_left($1)', [walkIn.id])
+    await q('select public.member_check_in(company_id, $2) from public.memberships where id = $1', [m1, 'nikhil.rao' + domain])
+    await ticket('equipment', 'Projector lamp in Conference Room 1', 'The picture is dim. The supplier has been called.')
+    await q(`insert into public.announcements (id, title, body, audience, show_from, show_until, created_by) values
+      ($1, 'New coffee machine on the 9th floor', 'The coffee bar has a new machine, with oat milk on request. Tell us what you think!', 'everyone', $3, null, $5),
+      ($2, 'Fire drill next week', 'We will run a short fire drill. Please leave by the stairs when you hear the alarm; it takes about 15 minutes.', 'members', $3, $4, $5)`, [...news, today, india(10).toISOString().slice(0, 10), ids.reception])
+    const at = (n, t) => `${india(n).toISOString().slice(0, 10)}T${t}:00+05:30`
+    await q(`insert into public.events (id, title, description, place, starts_at, ends_at, seats, audience, created_by) values
+      ($1, 'Founders’ breakfast', 'Meet the other teams over breakfast. Come as you are; food is on us.', 'Coffee Bar', $3, $4, 20, 'everyone', $7),
+      ($2, 'Pool tournament', 'Teams of two. Prizes for the first three teams.', 'Recreational Area', $5, $6, 16, 'members', $7)`, [...events, at(6, '09:00'), at(6, '10:30'), at(12, '17:00'), at(12, '19:00'), ids.reception])
+    await act('customer')
+    await q('select public.join_event($1, 2)', [events[0]])
 
     // Number the demo invoices by date, as they would have been. Skipped as soon as a real invoice exists.
     const [{ real }] = await q(`select count(*)::int real from public.invoices where buyer_email is null or buyer_email not like '%' || $1::text`, [domain])

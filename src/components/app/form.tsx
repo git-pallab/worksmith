@@ -17,8 +17,8 @@ export function ActionForm({ action, children, className = '', confirm }: { acti
         startTransition(() => submit(data))
       }}>
       <fieldset disabled={pending} className="contents">{children}</fieldset>
-      {state?.error && <p role="alert" className="mt-2 text-sm font-medium text-brand">{state.error}</p>}
-      {state?.ok && <p role="status" className="mt-2 text-sm font-medium text-green-700">{state.ok}</p>}
+      {state?.error && <p role="alert" className="col-span-full mt-2 text-sm font-medium text-brand">{state.error}</p>}
+      {state?.ok && <p role="status" className="col-span-full mt-2 text-sm font-medium text-green-700">{state.ok}</p>}
     </form>
   )
 }

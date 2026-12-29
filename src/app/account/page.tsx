@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { Badge, btn, Empty, PageTitle } from '@/components/app/kit'
 import { requireMe } from '@/lib/auth'
+import { getAnnouncements } from '@/lib/desk'
 import { money, parseRange, whenText } from '@/lib/format'
 import { userClient } from '@/lib/supabase/server'
 
 export default async function Bookings() {
   const me = await requireMe()
-  const { data, error } = await (await userClient()).from('bookings').select('id, ref, during, status, hold_expires_at, amount_paise, space_types(name)').eq('user_id', me.id).neq('status', 'expired').order('created_at', { ascending: false }).limit(100)
+  const [[news], { data, error }] = await Promise.all([getAnnouncements(1), (await userClient()).from('bookings').select('id, ref, during, status, hold_expires_at, amount_paise, space_types(name)').eq('user_id', me.id).neq('status', 'expired').order('created_at', { ascending: false }).limit(100)])
   if (error) throw new Error(error.message)
   const now = new Date()
   const all = data.filter(b => b.status !== 'held' || new Date(b.hold_expires_at) > now) as unknown as (typeof data[number] & { space_types: { name: string } })[]
@@ -16,6 +17,8 @@ export default async function Bookings() {
   return (
     <>
       <PageTitle action={<Link href="/booking-space/" className={btn}>Book a space</Link>}>{me.name ? `Hello, ${me.name.split(' ')[0]}` : 'My bookings'}</PageTitle>
+      {news && <Link href="/account/community/" className="mb-5 block border-l-4 border-brand bg-white p-4 hover:text-brand"><strong className="block">{news.title}</strong><span className="line-clamp-2 text-sm text-body">{news.body}</span></Link>}
+      <nav aria-label="Quick links" className="mb-8 grid grid-cols-3 gap-2 sm:gap-3">{[['/account/pass/', 'My pass'], ['/account/visitors/', 'Invite a visitor'], ['/account/support/', 'Get help']].map(([href, t]) => <Link key={href} href={href} className="grid min-h-14 place-items-center border border-black/10 bg-white px-2 text-center text-sm font-semibold hover:border-brand hover:text-brand">{t}</Link>)}</nav>
       <h2 className="mb-3 text-lg">Upcoming</h2>{upcoming.length ? list(upcoming) : <Empty>No upcoming bookings.</Empty>}
       {past.length > 0 && <><h2 className="mt-8 mb-3 text-lg">Past and cancelled</h2>{list(past)}</>}
     </>

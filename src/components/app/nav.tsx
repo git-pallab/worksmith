@@ -7,11 +7,13 @@ const Logo = ({ href }: { href: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <Link href={href}><img src="/logo.svg" alt="Worksmith" width={176} height={31} className="h-auto w-40" /></Link>
 )
-const accountLinks = [['/account/', 'Bookings'], ['/account/membership/', 'Membership'], ['/account/invoices/', 'Invoices'], ['/account/quotes/', 'Quotes & Tours'], ['/account/profile/', 'Profile']]
+const accountLinks = [['/account/', 'Bookings'], ['/account/membership/', 'Membership'], ['/account/invoices/', 'Invoices'], ['/account/community/', 'Community'], ['/account/more/', 'More']]
+// Pages reached from More.
+const more = ['/account/more/', '/account/pass/', '/account/visitors/', '/account/support/', '/account/quotes/', '/account/profile/']
 
 export function AccountNav({ signOut }: { signOut: () => Promise<void> }) {
   const path = usePathname()
-  const on = (href: string) => href === '/account/' ? path === href || path.startsWith('/account/bookings') : path.startsWith(href)
+  const on = (href: string) => href === '/account/' ? path === href || path.startsWith('/account/bookings') : href === '/account/more/' ? more.some(p => path.startsWith(p)) : path.startsWith(href)
   const links = accountLinks.map(([href, label]) => <Link key={href} href={href} aria-current={on(href) ? 'page' : undefined} className={`grid min-h-14 place-items-center px-1 text-center text-xs font-semibold sm:px-2 sm:text-sm ${on(href) ? 'text-brand sm:shadow-[inset_0_-3px_#d50100]' : 'text-ink hover:text-brand'}`}>{label}</Link>)
   return (
     <>

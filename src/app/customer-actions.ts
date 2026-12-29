@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getMe } from '@/lib/auth'
 import { isDemo } from '@/lib/demo'
-import { readBilling } from '@/lib/form'
+import { call, readBilling } from '@/lib/form'
 import { normalizePhone } from '@/lib/lead-schema'
 import { explain, type Result } from '@/lib/result'
 import { adminClient, userClient } from '@/lib/supabase/server'
@@ -76,14 +76,6 @@ export async function payDemo(_: Result, form: FormData): Promise<Result> {
   if (error) return { error: explain(error) }
   revalidatePath('/account', 'layout')
   redirect(`/account/bookings/${b.id}/?new=1`)
-}
-
-async function call(fn: string, args: object, ok: string): Promise<Result> {
-  const { error } = await (await userClient()).rpc(fn, args)
-  if (error) return { error: explain(error) }
-  revalidatePath('/account', 'layout')
-  revalidatePath('/staff', 'layout') // staff use some of these forms too
-  return { ok }
 }
 
 export async function releaseHold(_: Result, form: FormData): Promise<Result> {

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { getMe } from '@/lib/auth'
+import { getMe, safeNext } from '@/lib/auth'
 import { call, done, edited, paise, readBilling, text } from '@/lib/form'
 import { gstinValid } from '@/lib/gst'
 import { normalizePhone } from '@/lib/lead-schema'
@@ -19,7 +19,8 @@ export async function staffSignIn(_: Result, f: FormData): Promise<Result> {
   if (error) return { error: error.status === 429 ? 'Too many attempts. Please wait a few minutes.' : 'Wrong email or password.' }
   const { data: p } = await db.from('profiles').select('role').eq('id', data.user.id).single()
   if (!p || p.role === 'member') { await db.auth.signOut({ scope: 'local' }); return { error: 'This is not a staff account.' } }
-  redirect('/staff/')
+  const next = safeNext(f.get('next'), '/staff/')
+  redirect(next.startsWith('/staff/') ? next : '/staff/')
 }
 
 export type StaffBooking = { type: string; start: string; end?: string; from?: string; to?: string; quantity: number; space?: string; name: string; email: string; phone: string; method: string; notes: string; billing: { billing_name: string; gstin: string; billing_address: string } }

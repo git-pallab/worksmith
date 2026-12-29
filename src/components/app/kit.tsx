@@ -21,14 +21,14 @@ const tones: Record<string, string> = {
 }
 const tone: Record<string, string> = {
   confirmed: 'green', completed: 'green', approved: 'green', accepted: 'green', won: 'green', paid: 'green', active: 'green', due: 'blue', overdue: 'red', refund_due: 'amber', upcoming: 'blue',
-  held: 'amber', pending: 'amber', requested: 'amber', unpaid: 'amber', sent: 'blue', new: 'blue', contacted: 'blue', tour_scheduled: 'blue', quote_sent: 'blue',
+  held: 'amber', open: 'amber', answered: 'blue', resolved: 'green', expected: 'blue', inside: 'green', going: 'green', visited: 'green', active_member: 'green', showing: 'green', scheduled: 'blue', pending: 'amber', requested: 'amber', unpaid: 'amber', sent: 'blue', new: 'blue', contacted: 'blue', tour_scheduled: 'blue', quote_sent: 'blue',
   cancelled: 'red', declined: 'red', lost: 'red', no_show: 'red',
 }
 const label: Record<string, string> = { held: 'Awaiting payment', quote_sent: 'Quote sent', no_show: 'No-show', refund_due: 'Refund due', credit_note: 'Credit note' }
 export const Badge = ({ value }: { value: string }) => <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${tones[tone[value] ?? 'grey']}`}>{label[value] ?? words(value)}</span>
 
 export const Rows = ({ items }: { items: [string, React.ReactNode][] }) => (
-  <dl className="divide-y divide-black/10">{items.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => <div key={k} className="flex justify-between gap-6 py-2.5"><dt className="shrink-0 text-body">{k}</dt><dd className="text-right font-medium break-words">{v}</dd></div>)}</dl>
+  <dl className="divide-y divide-black/10">{items.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => <div key={k} className="flex justify-between gap-6 py-2.5"><dt className="max-w-3/5 shrink-0 text-body">{k}</dt><dd className="text-right font-medium break-words">{v}</dd></div>)}</dl>
 )
 export const Tabs = ({ items, current }: { items: { href: string; label: string; key: string; count?: number }[]; current: string }) => (
   <nav aria-label="Filter" className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">{items.map(t => <Link key={t.key} href={t.href} aria-current={t.key === current ? 'page' : undefined} className={`min-h-11 shrink-0 border px-4 py-2.5 text-sm font-semibold ${t.key === current ? 'border-night bg-night text-white' : 'border-black/15 bg-white hover:border-brand'}`}>{t.label}{t.count !== undefined && ` (${t.count})`}</Link>)}</nav>

@@ -17,7 +17,15 @@ export async function proxy(request: NextRequest) {
       },
     },
   })
-  await supabase.auth.getClaims()
+  const { data } = await supabase.auth.getClaims()
+  // Staff who scan a QR code while signed out come back to that page after signing in.
+  const { pathname, search } = request.nextUrl
+  if (!data && request.method === 'GET' && pathname.startsWith('/staff') && !pathname.startsWith('/staff/login')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/staff/login/'
+    url.search = `?next=${encodeURIComponent(pathname + search)}`
+    return NextResponse.redirect(url)
+  }
   return response
 }
 
