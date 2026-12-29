@@ -10,6 +10,6 @@ export default async function Login({ searchParams }: PageProps<'/login'>) {
   const me = await getMe()
   if (me) redirect(me.role === 'member' ? next : '/staff/')
   return (
-    <section className="shell max-w-lg py-16 lg:py-24"><div className="bg-white p-6 shadow-lg sm:p-10"><h1 className="mb-2 text-3xl">Sign in</h1><p className="mb-6 text-body">We will give you a one-time code. New here? This also creates your account.</p><LoginBox next={next} /><p className="mt-8 border-t border-black/10 pt-4 text-sm text-body">Work at Worksmith? <Link href="/staff/login/" className="font-semibold text-brand underline">Staff sign in</Link></p></div></section>
+    <section className="bg-mist py-12 lg:py-20"><div className="mx-auto w-[min(30rem,calc(100%-2.5rem))] rounded-2xl border border-line bg-white p-6 sm:p-9"><h1 className="mb-2 text-3xl">Sign in</h1><p className="mb-6 text-body">We will give you a one-time code. New here? This also creates your account.</p><LoginBox next={next} /><p className="mt-8 border-t border-line pt-4 text-sm text-body">Work at Worksmith? <Link href="/staff/login/" className="font-semibold text-brand-dark underline">Staff sign in</Link></p></div></section>
   )
 }

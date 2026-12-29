@@ -1,20 +1,22 @@
 import Image from 'next/image'
-import { Amenities, Experience } from '@/components/sections'
-import { Eyebrow, PageHero } from '@/components/ui'
+import { Icon } from '@/components/icon'
+import { PhotoViewer } from '@/components/photo-viewer'
+import { Button, PageHead } from '@/components/ui'
+import { amenities, facilities } from '@/lib/site'
 
 export const metadata = { title: 'Facilities & Amenities', description: 'High-speed Wi-Fi, meeting rooms, phone booths, coffee bar, parking and more at Worksmith in Gachibowli.', alternates: { canonical: '/facilities/' } }
+
+const others = ['High-speed Wi-Fi', 'Printing and scanning', '24/7 member access', 'Secure lockers', 'Dedicated parking', 'Event space'].map(n => amenities.find(a => a[1] === n)!)
 
 export default function Facilities() {
   return (
     <>
-      <PageHero title="Facilities &" accent="Amenities" crumb="Facilities" image="lounge-pool.webp" />
-      <section className="py-16 lg:py-28"><Amenities title="Facilities Designed Around Your Workday" tile="bg-mist" /></section>
-      <Experience />
-      <section className="shell grid gap-12 pt-16 lg:grid-cols-2 lg:gap-20 lg:pt-28">
-        <div className="relative min-h-110"><Image src="/images/workday.webp" alt="Members working beside the window" fill sizes="(max-width: 1024px) 100vw, 620px" className="object-cover" /><div className="absolute bottom-0 left-0 w-11/12 bg-night p-8 text-white"><h2 className="text-2xl lg:text-3xl">A Better Space to Work, Connect &amp; Recharge.</h2><p className="mt-5 leading-7 text-body-dark">From focused work to refreshing breaks, discover facilities designed around the way you work.</p></div></div>
-        <div className="self-center"><Eyebrow>The Worksmith Experience</Eyebrow><h2 className="title">Everything You Need for a Better Workday</h2>
-          <div className="mt-8 grid gap-7 sm:grid-cols-3">{[['Stay Productive', 'High-speed Wi-Fi, power backup and printing facilities to support your everyday work.'], ['Connect & Collaborate', 'Meeting rooms and shared spaces for conversations, teamwork and new ideas.'], ['Take a Moment to Recharge', 'Enjoy tea and coffee, lounge areas and recreational spaces between tasks.']].map(([h, t]) => <div key={h} className="border-t-3 border-brand pt-4"><h3 className="text-xl">{h}</h3><p className="mt-2 text-sm leading-5 text-body">{t}</p></div>)}</div></div>
-      </section>
+      <div className="shell pb-16"><PageHead crumbs={[['Facilities']]} title="Facilities and amenities" text="Everything around your desk, from quiet rooms to the pool table. Choose a space to see its photos." /><div className="mt-6"><PhotoViewer /></div></div>
+      <section className="border-y border-line bg-mist py-16"><div className="shell"><h2 className="text-[2rem]">Designed around your workday</h2>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">{facilities.map(f => <li key={f.title} className="zoom rounded-xl border border-line bg-white"><div className="relative aspect-3/2 overflow-hidden"><Image src={`/images/${f.image}`} alt={f.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px" className="object-cover" /></div><div className="flex gap-3 p-4.5"><Icon name={f.icon} className="size-6 text-brand" /><div><h3 className="text-[1.19rem]">{f.title}</h3><p className="mt-1 text-[0.95rem] text-body">{f.text}</p></div></div></li>)}</ul></div></section>
+      <section className="shell py-16 lg:pb-20"><h2 className="text-[2rem]">Also here for you</h2>
+        <ul className="mt-3 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">{others.map(([icon, label]) => <li key={label} className="flex items-center gap-3.5 border-b border-line py-4 text-[1.05rem] font-medium"><Icon name={icon} className="size-6 text-brand" />{label}</li>)}</ul>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4.5 rounded-xl bg-tint p-7"><div><h2 className="text-2xl">Come and see it first</h2><p className="mt-1">Choose a day and time, and our team confirms it.</p></div><Button href="/book-a-tour/">Book a Tour</Button></div></section>
     </>
   )
 }

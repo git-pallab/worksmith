@@ -22,6 +22,11 @@ const tests = {
     assert.equal(l.email, 'test@example.com'); assert.equal(l.status, 'new')
     assert.equal((await db.query(`select 1 from lead_events where lead_id=$1 and event='created'`, [id])).rows.length, 1)
   },
+  async 'how long and WhatsApp permission are saved, and stay off unless given'() {
+    const get = async p => (await db.query('select term, whatsapp_ok from leads where id=$1', [(await submit(p)).rows[0].id])).rows[0]
+    assert.deepEqual(await get({ ...base, email: 'term@x.in', term: '6 months', whatsapp_ok: true }), { term: '6 months', whatsapp_ok: true })
+    assert.deepEqual(await get({ ...base, email: 'term2@x.in' }), { term: null, whatsapp_ok: false })
+  },
   async 'a tour request creates a tour'() {
     const id = (await submit({ ...base, kind: 'tour', email: 't@x.in', tour_date: '2027-01-05', tour_window: 'morning' })).rows[0].id
     assert.equal((await db.query('select status from tours where lead_id=$1', [id])).rows[0].status, 'requested')

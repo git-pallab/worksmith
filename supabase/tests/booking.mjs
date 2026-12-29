@@ -66,6 +66,19 @@ const tests = {
     await assert.rejects(hold('asha', { p_space_type: 'day-passes', p_start: '2026-01-05' }), /in_the_past/)
     await assert.rejects(hold('asha', { p_space_type: 'md-cabins', p_start: day(8) }), /not_bookable/)
   },
+  async 'the hour grid shows taken hours, frees expired holds and matches what can be booked'() {
+    const d = day(9), slots = async () => (await rpc('anon', 'day_slots', { p_space_type: 'board-rooms', p_day: d }))[0]
+    const { open, close } = await one('select extract(hour from open_time)::int as open, extract(hour from close_time)::int as close from locations')
+    assert.deepEqual((await slots()).taken, [])
+    const id = await hold('asha', room(d, '11:00', '13:00')), s = await slots()
+    assert.deepEqual(s.taken, [11, 12]); assert.equal(s.price_paise, 180000); assert.equal(s.capacity, 18)
+    for (let h = open; h < close - 1; h++) assert.equal(await free(room(d, `${h}:00`, `${h + 2}:00`)) === 1, ![h, h + 1].some(x => s.taken.includes(x)), `hour ${h}`)
+    await db.query(`update bookings set hold_expires_at=now() - interval '1 minute' where id=$1`, [id])
+    assert.deepEqual((await slots()).taken, [])
+    await db.query(`update bookings set status='cancelled', hold_expires_at=null where id=$1`, [id]); await db.query('update booking_items set active=false where booking_id=$1', [id])
+    for (const [type, on, err] of [['board-rooms', day(5), /closed_that_day/], ['day-passes', d, /not_bookable/], ['md-cabins', d, /not_bookable/], ['board-rooms', day(301), /too_far_ahead/]])
+      await assert.rejects(rpc('anon', 'day_slots', { p_space_type: type, p_day: on }), err)
+  },
   async 'a customer can hold at most three unpaid bookings'() {
     await assert.rejects(hold('ravi', { p_space_type: 'day-passes', p_start: day(8) }), /too_many_holds/)
     await db.query(`update bookings set status='cancelled', hold_expires_at=null where status='held'`); await db.query('update booking_items set active=false')

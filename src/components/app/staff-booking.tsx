@@ -17,14 +17,14 @@ export function StaffBooking({ types, hours }: { types: SpaceType[]; hours: Hour
   if (!types.length) return <p>All space types are switched off.</p>
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
-      <div className="border border-black/10 bg-white p-5 sm:p-6"><SpacePicker types={types} hours={hours} onChange={setSel} /></div>
-      <form className="space-y-4 border border-black/10 bg-white p-5 sm:p-6" noValidate onSubmit={e => {
+      <SpacePicker types={types} hours={hours} showCounts onChange={setSel} />
+      <form className="space-y-4 rounded-xl border border-line bg-white p-5 sm:p-6" noValidate onSubmit={e => {
         e.preventDefault()
         if (!sel) return
         const f = new FormData(e.currentTarget), v = (k: string) => String(f.get(k) ?? '')
         start(async () => {
           setError('')
-          const { label: _label, total: _total, ...choice } = sel
+          const { label: _label, line: _line, total: _total, ...choice } = sel
           const r = await staffBook({ ...choice, name: v('name'), email: v('email'), phone: v('phone'), method: v('method'), notes: v('notes'), billing: { billing_name: v('billing_name'), gstin: v('gstin'), billing_address: v('billing_address') } })
           if (r.id) router.push(`/staff/bookings/${r.id}/`); else setError(r.error!)
         })

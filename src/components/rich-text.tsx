@@ -20,7 +20,7 @@ function Block({ n, tight }: { n: Node; tight?: boolean }) {
   if (n.type === 'paragraph') return tight ? <>{kids}</> : kids.length ? <p>{kids}</p> : null
   if (n.type === 'heading') { const H = `h${n.attrs?.level ?? 2}` as 'h2' | 'h3' | 'h4'; return kids.length ? <H>{kids}</H> : null }
   if (n.type === 'horizontalRule') return <hr />
-  if (n.type === 'image') { const src = safeImage(n.attrs?.src); return src && n.attrs?.width && n.attrs.height ? <Image src={src} alt={n.attrs.alt ?? ''} width={n.attrs.width} height={n.attrs.height} sizes="(max-width: 900px) 100vw, 860px" className="my-6 h-auto w-full" /> : null }
+  if (n.type === 'image') { const src = safeImage(n.attrs?.src); return src && n.attrs?.width && n.attrs.height ? <Image src={src} alt={n.attrs.alt ?? ''} width={n.attrs.width} height={n.attrs.height} sizes="(max-width: 900px) 100vw, 860px" className="my-6 h-auto w-full rounded-xl" /> : null }
   if (n.type === 'table') return <div className="my-6 overflow-x-auto"><table><tbody>{kids}</tbody></table></div>
   if (n.type === 'tableHeader') return <th>{kids}</th>
   if (n.type === 'tableCell') return <td>{kids}</td>

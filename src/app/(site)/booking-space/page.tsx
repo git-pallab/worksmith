@@ -1,21 +1,29 @@
 import Link from 'next/link'
+import { z } from 'zod'
 import { BookingFlow } from '@/components/app/booking-flow'
-import { Eyebrow, PageHero } from '@/components/ui'
+import { Card } from '@/components/app/kit'
+import { PageHead } from '@/components/ui'
 import { getMe } from '@/lib/auth'
 import { getBookable } from '@/lib/catalog'
 import { pickSpace } from '@/lib/spaces'
 
-export const metadata = { title: 'Book a Space', description: 'See live availability and book a desk, meeting room or day pass at Worksmith in Gachibowli, Hyderabad.', alternates: { canonical: '/booking-space/' } }
+export const metadata = { title: 'Book a Space', description: 'Book a desk, meeting room, podcast studio or day pass at Worksmith in Gachibowli, Hyderabad. Choose a time and pay online.', alternates: { canonical: '/booking-space/' } }
+
+// Answers from the search on the homepage. Anything unreadable is ignored.
+const wishes = z.object({
+  date: z.iso.date().optional().catch(undefined),
+  from: z.string().regex(/^\d\d:00$/).transform(v => parseInt(v)).optional().catch(undefined),
+  people: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
+})
 
 export default async function Booking({ searchParams }: PageProps<'/booking-space'>) {
-  const [{ space }, { types, hours }, me] = await Promise.all([searchParams, getBookable(), getMe()])
+  const [q, { types, hours }, me] = await Promise.all([searchParams, getBookable(), getMe()])
+  const link = 'font-semibold text-brand-dark underline underline-offset-3', staff = me && me.role !== 'member'
   return (
-    <>
-      <PageHero title="Booking" accent="Space" crumb="Booking" image="collaborate.webp" />
-      <section className="shell pt-16 lg:pt-24">
-        <div className="mx-auto mb-12 max-w-3xl text-center"><Eyebrow className="justify-center">Choose the Perfect Space for You</Eyebrow><h2 className="title">Reserve your Spot in our Creative Hub.</h2><p className="mt-5 leading-7 text-body">See what is free right now and book it in a few steps. Need a dedicated desk, cabin or virtual office? <Link href="/get-quote/" className="font-semibold text-brand underline">Get a quote</Link>.</p></div>
-        {me && me.role !== 'member' ? <p className="text-center">You are signed in as staff. <Link href="/staff/bookings/new/" className="font-semibold text-brand underline">Make a front-desk booking</Link>.</p> : types.length ? <BookingFlow types={types} hours={hours} initial={pickSpace(space)} me={me && { email: me.email, name: me.name, phone: me.phone }} /> : <p className="text-center">Online booking is paused. Please <Link href="/contact-us/" className="text-brand underline">contact us</Link>.</p>}
-      </section>
-    </>
+    <section className="shell pb-16 lg:pb-20">
+      {staff || !types.length ? <><PageHead crumbs={[['Book a space']]} title="Book a space" /><div className="mt-6"><Card>{staff ? <p>You are signed in as staff. <Link href="/staff/bookings/new/" className={link}>Make a front-desk booking</Link>.</p> : <p>Online booking is paused. Please <Link href="/contact-us/" className={link}>contact us</Link>.</p>}</Card></div></>
+        : <><BookingFlow types={types} hours={hours} wish={{ space: pickSpace(q.space), ...wishes.parse(q) }} me={me && { email: me.email, name: me.name, phone: me.phone }} />
+          <p className="mt-8 text-body">Need a dedicated desk, a private cabin or a virtual office? <Link href="/get-quote/" className={link}>Get a quote</Link>.</p></>}
+    </section>
   )
 }

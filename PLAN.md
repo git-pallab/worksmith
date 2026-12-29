@@ -75,6 +75,11 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storag
 5. **Front desk and community (built, demo data):** QR check-in, visitor log, tickets, announcements, events. Everything is shown inside the app; emailing replies and invitations follows with the email service.
 6. **Content (built) and launch (waiting for Worksmith):** blog editor, the three WordPress posts, questions, plan texts, contact details and legal pages are edited in Admin > Website; old addresses, sitemap and search engine tags are done. Launch follows the steps in "Launch day". WordPress stays live until then.
 
+**Redesign (approved 29 December 2026), in three steps:**
+1. **Website (built, not yet in the online demo):** new homepage, booking page with a week of days and an hour grid for each room, checkout, pricing, enquiry forms, facilities, about and blog.
+2. **Customer, reception and admin screens (next).**
+3. **New features (after step 2):** room calendar, floor plan, changing a booking, reports.
+
 WhatsApp is added after launch. The site can go live after phase 3 if phases 4 and 5 should follow later.
 
 ## Needed from Worksmith
@@ -104,6 +109,12 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 - Included room hours work for meeting and conference rooms; Admin chooses which in Spaces & prices. A booking is covered in full or not at all.
 - The deposit is written in the contract only. The app does not track whether it was received or returned.
 
+## How the website shows availability
+
+- Visitors and customers never see how many desks or rooms are free. The booking page greys out taken hours and says when a day is full. Only staff see counts.
+- MD cabins are called "Private cabins" on the website. The name in Spaces & prices is unchanged.
+- Quote requests also ask how long the space is needed and whether WhatsApp is fine. Both show on the lead.
+
 ## How the front desk works
 
 - Customers show a QR code: one on each booking, and a personal pass under More > My pass. The code is only the address of a staff page, so it shows nothing to anyone who is not signed in as staff. Reception scans it with a phone camera, or with a USB scanner into the Find box on Today. Without a code, Find also takes a name, phone, email or booking number.
@@ -114,7 +125,7 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 
 ## How the website content works
 
-- Admin edits it under **Website**. Changes show on the site at once. Homepage wording, page photos and the descriptions of the space types are still part of the code.
+- Admin edits it under **Website**. Changes show on the site at once. Homepage wording, page photos, the descriptions of the space types and the plan comparison table are still part of the code (`src/lib/site.ts` and `src/lib/spaces.ts`). The questions show on the homepage.
 - A blog post is a draft, scheduled, or on the website. Scheduled posts appear by themselves within about 10 minutes. If the address of a published post changes, the old one forwards to it.
 - Pictures are made smaller in the browser before upload, which also removes hidden data such as the location. They are kept in the Supabase bucket `content`.
 - If two people edit the same page, the second save is refused instead of overwriting the first.
