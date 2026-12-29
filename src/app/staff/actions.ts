@@ -4,35 +4,14 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getMe } from '@/lib/auth'
+import { call, done, edited, paise, readBilling, text } from '@/lib/form'
+import { gstinValid } from '@/lib/gst'
 import { normalizePhone } from '@/lib/lead-schema'
 import { explain, type Result } from '@/lib/result'
 import { adminClient, userClient } from '@/lib/supabase/server'
 
 // The database checks the person's role on every one of these calls. Server-side checks
 // are added only where the secret key is used.
-
-const text = (f: FormData, k: string, max = 1000) => String(f.get(k) ?? '').trim().slice(0, max)
-/** Rupees typed by a person, to whole paise. Null when it is not a valid amount. */
-function paise(raw: string) {
-  const v = raw.replace(/[,₹\s]/g, '')
-  return /^\d{1,7}(\.\d{1,2})?$/.test(v) ? Math.round(Number(v) * 100) : null
-}
-async function done(error: { message: string; code?: string } | null, ok: string): Promise<Result> {
-  if (error) return { error: explain(error) }
-  revalidatePath('/staff', 'layout')
-  return { ok }
-}
-async function call(fn: string, args: object, ok: string) {
-  return done((await (await userClient()).rpc(fn, args)).error, ok)
-}
-/** For direct edits: row rules silently skip rows a person may not change, so check that one did. */
-async function edited(q: PromiseLike<{ data: unknown[] | null; error: { message: string; code?: string } | null }>, ok = 'Saved.', site = false): Promise<Result> {
-  const { data, error } = await q
-  if (error) return { error: explain(error) }
-  if (!data?.length) return { error: 'You do not have permission to change this.' }
-  if (site) revalidatePath('/', 'layout')
-  return done(null, ok)
-}
 
 export async function staffSignIn(_: Result, f: FormData): Promise<Result> {
   const db = await userClient()
@@ -43,15 +22,19 @@ export async function staffSignIn(_: Result, f: FormData): Promise<Result> {
   redirect('/staff/')
 }
 
-export type StaffBooking = { type: string; start: string; end?: string; from?: string; to?: string; quantity: number; space?: string; name: string; email: string; phone: string; method: string; notes: string }
+export type StaffBooking = { type: string; start: string; end?: string; from?: string; to?: string; quantity: number; space?: string; name: string; email: string; phone: string; method: string; notes: string; billing: { billing_name: string; gstin: string; billing_address: string } }
 export async function staffBook(b: StaffBooking): Promise<{ id?: string; error?: string }> {
   if (!b.name.trim()) return { error: 'Enter the customer name.' }
   if (b.email.trim() && !z.email().safeParse(b.email.trim()).success) return { error: 'Enter a valid email address.' }
   const phone = b.phone.trim() ? normalizePhone(b.phone) : ''
   if (phone === null) return { error: 'Enter a valid phone number.' }
+  const billing = readBilling(new Map(Object.entries(b.billing)))
+  if ('error' in billing) return billing
+  if (b.method === 'membership' && !b.email.trim()) return { error: 'Enter the email of the team member, so their included hours can be found.' }
   const { data, error } = await (await userClient()).rpc('staff_book', {
     p_space_type: b.type, p_start: b.start, p_name: b.name, p_method: b.method, p_email: b.email || null, p_phone: phone || null, p_end: b.end ?? null,
     p_from: b.from ?? null, p_to: b.to ?? null, p_quantity: b.quantity, p_space: b.space ?? null, p_notes: b.notes || null,
+    p_billing_name: billing.name || null, p_gstin: billing.gstin || null, p_billing_address: billing.address || null,
   })
   if (error) return { error: explain(error) }
   revalidatePath('/staff', 'layout')
@@ -93,7 +76,7 @@ export async function saveSpaceType(_: Result, f: FormData): Promise<Result> {
   const price = paise(text(f, 'price')), min = Number(f.get('min_units') ?? 1)
   if (price === null) return { error: 'Enter a valid price.' }
   if (!Number.isInteger(min) || min < 1 || min > 24) return { error: 'Minimum must be between 1 and 24.' }
-  return edited((await userClient()).from('space_types').update({ price_paise: price, min_units: min, active: f.get('active') === 'on' }).eq('slug', f.get('slug')).select('slug'), 'Saved.', true)
+  return edited((await userClient()).from('space_types').update({ price_paise: price, min_units: min, active: f.get('active') === 'on', included_hours: f.get('included_hours') === 'on' }).eq('slug', f.get('slug')).select('slug'), 'Saved.', true)
 }
 export async function savePlan(_: Result, f: FormData): Promise<Result> {
   const price = paise(text(f, 'price'))
@@ -122,6 +105,22 @@ export async function saveSettings(_: Result, f: FormData): Promise<Result> {
   if (!(gst >= 0 && gst <= 50)) return { error: 'GST must be between 0 and 50.' }
   if (!Number.isInteger(hold) || hold < 5 || hold > 60) return { error: 'Payment time must be between 5 and 60 minutes.' }
   return edited((await userClient()).from('locations').update({ open_time: `${open}:00`, close_time: `${close}:00`, open_days: days, gst_percent: gst, prices_include_gst: f.get('included') === 'yes', hold_minutes: hold }).eq('id', f.get('id')).select('id'), 'Saved.', true)
+}
+export async function saveBillingSettings(_: Result, f: FormData): Promise<Result> {
+  const gstin = text(f, 'gstin', 20).toUpperCase().replace(/\s/g, ''), prefix = text(f, 'prefix', 10).toUpperCase(), sac = text(f, 'sac', 10), due = Number(f.get('due_days')), stateCode = text(f, 'state_code', 4), state = text(f, 'state_name', 60), address = text(f, 'address', 400)
+  if (gstin && !gstinValid(gstin)) return { error: 'This GSTIN is not valid. Please check it against the GST certificate.' }
+  if (gstin && gstin.slice(0, 2) !== stateCode) return { error: 'The first two digits of the GSTIN must match the state code.' }
+  if (!/^[A-Z0-9]{1,3}$/.test(prefix)) return { error: 'The invoice prefix is 1 to 3 letters or digits.' }
+  if (!/^\d{4,8}$/.test(sac)) return { error: 'The SAC code is 4 to 8 digits.' }
+  if (!/^\d\d$/.test(stateCode) || !state) return { error: 'Enter the state and its two-digit GST code.' }
+  if (!address) return { error: 'Enter the address.' }
+  if (!Number.isInteger(due) || due < 0 || due > 90) return { error: 'Days to pay must be between 0 and 90.' }
+  return edited((await userClient()).from('locations').update({ legal_name: text(f, 'legal_name', 160) || null, gstin: gstin || null, invoice_prefix: prefix, sac_code: sac, due_days: due, state_code: stateCode, state_name: state, address }).eq('id', f.get('id')).select('id'))
+}
+export async function saveContractTerms(_: Result, f: FormData): Promise<Result> {
+  const terms = text(f, 'terms', 20000)
+  if (!terms) return { error: 'Enter the terms.' }
+  return edited((await userClient()).from('locations').update({ contract_terms: terms }).eq('id', f.get('id')).select('id'), 'Saved. New contracts will use these terms.')
 }
 export async function addClosure(_: Result, f: FormData): Promise<Result> {
   const day = text(f, 'day'), reason = text(f, 'reason', 120)

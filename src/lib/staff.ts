@@ -2,7 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { userClient } from './supabase/server'
 
-export type Summary = { bookings_today: number; checked_in: number; new_leads: number; tours_to_confirm: number; pending_cancellations: number; occupancy: { name: string; total: number; booked: number }[]; month_revenue_paise: number | null; leads_by_status: Record<string, number> | null }
+export type Summary = { bookings_today: number; checked_in: number; new_leads: number; tours_to_confirm: number; pending_cancellations: number; overdue_invoices: number; memberships_ending: number; occupancy: { name: string; total: number; booked: number }[]; month_revenue_paise: number | null; leads_by_status: Record<string, number> | null }
 
 export const getSummary = cache(async (): Promise<Summary> => {
   const { data, error } = await (await userClient()).rpc('staff_summary')

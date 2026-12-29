@@ -17,3 +17,5 @@ export function whenText(r: string) {
   return isoDay(start) === isoDay(end) ? `${fmtDate(start)}, ${fmtTime(start)} to ${fmtTime(end)}` : `${fmtDate(start)} to ${fmtDate(end)}`
 }
 export const words = (s: string) => { const t = s.replaceAll('_', ' '); return t[0].toUpperCase() + t.slice(1) }
+export const exact = (paise: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(paise / 100)
+export const payMethod = (m: string) => (m === 'upi' ? 'UPI' : m === 'tds' ? 'Tax deducted, TDS' : words(m))

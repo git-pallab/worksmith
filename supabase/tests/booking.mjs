@@ -46,7 +46,7 @@ const tests = {
   },
   async 'price: hours x rate, desk override used, GST worked out inside the price'() {
     const b = await one('select amount_paise, gst_paise from bookings where id=$1', [await hold('ravi', room(day(2), '09:00', '12:00'))])
-    assert.equal(b.amount_paise, 540000); assert.equal(b.gst_paise, 540000 - Math.round(540000 / 1.18))
+    assert.equal(b.amount_paise, 540000); assert.equal(b.gst_paise, 2 * Math.round(540000 * 9 / 118))
   },
   async 'price with GST added on top matches what availability shows'() {
     await db.query('update locations set prices_include_gst=false')
@@ -154,7 +154,7 @@ const tests = {
   async 'revenue is shown to admin only; admin cannot remove their own role'() {
     assert.equal((await rpc('desk', 'staff_summary'))[0].staff_summary.month_revenue_paise, null)
     const s = (await rpc('admin', 'staff_summary'))[0].staff_summary
-    assert.equal(s.month_revenue_paise, 360000 - 180000 + 50000 + 50000 - 50000); assert.equal(s.occupancy.length, 5)
+    assert.equal(s.month_revenue_paise, 360000 - 180000 + 50000 + 50000 - 50000); assert.equal(s.occupancy.length, 7)
     await assert.rejects(rpc('admin', 'set_user_role', { p_user: ids.admin, p_role: 'member' }), /cannot_change_own_role/)
     await rpc('admin', 'set_user_role', { p_user: ids.ravi, p_role: 'reception' })
     assert.equal((await rpc('admin', 'list_people')).length, 4)

@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getMe } from '@/lib/auth'
 import { isDemo } from '@/lib/demo'
+import { readBilling } from '@/lib/form'
 import { normalizePhone } from '@/lib/lead-schema'
 import { explain, type Result } from '@/lib/result'
 import { adminClient, userClient } from '@/lib/supabase/server'
@@ -81,6 +82,7 @@ async function call(fn: string, args: object, ok: string): Promise<Result> {
   const { error } = await (await userClient()).rpc(fn, args)
   if (error) return { error: explain(error) }
   revalidatePath('/account', 'layout')
+  revalidatePath('/staff', 'layout') // staff use some of these forms too
   return { ok }
 }
 
@@ -104,8 +106,59 @@ export async function saveProfile(_: Result, form: FormData): Promise<Result> {
   if (!phone) return { error: 'Enter a valid phone number.' }
   const me = await getMe()
   if (!me) return { error: 'Please sign in first.' }
-  const { error } = await (await userClient()).from('profiles').update({ full_name: name, phone }).eq('id', me.id)
+  const billing = form.has('gstin') ? readBilling(form) : null
+  if (billing && 'error' in billing) return billing
+  const { error } = await (await userClient()).from('profiles').update({ full_name: name, phone, ...(billing && { billing_name: billing.name || null, gstin: billing.gstin || null, billing_address: billing.address || null }) }).eq('id', me.id)
   if (error) return { error: explain(error) }
   revalidatePath('/account', 'layout')
   return { ok: 'Saved.' }
+}
+
+// Billing and memberships ----------------------------------------------------------
+
+export async function setBookingBilling(_: Result, form: FormData): Promise<Result> {
+  const b = readBilling(form)
+  if ('error' in b) return b
+  const r = await call('set_booking_billing', { p_booking: form.get('id'), p_name: b.name || null, p_gstin: b.gstin || null, p_address: b.address || null }, 'Saved for this invoice.')
+  if (r?.ok) revalidatePath('/checkout', 'layout')
+  return r
+}
+export async function spendIncludedHours(_: Result, form: FormData): Promise<Result> {
+  const id = uuid.safeParse(form.get('id'))
+  if (!id.success) return { error: 'Booking not found.' }
+  const r = await call('use_included_hours', { p_booking: id.data }, 'Booked.')
+  if (r?.error) return r
+  redirect(`/account/bookings/${id.data}/?new=1`)
+}
+export async function payInvoiceDemo(_: Result, form: FormData): Promise<Result> {
+  if (!isDemo()) return { error: 'Online payment is not available yet.' }
+  const id = uuid.safeParse(form.get('id'))
+  if (!id.success) return { error: 'Invoice not found.' }
+  // Read as the customer, so nobody can pay an invoice they cannot see.
+  const { data: i } = await (await userClient()).from('invoice_list').select('id, balance_paise').eq('id', id.data).maybeSingle()
+  if (!i) return { error: 'Invoice not found.' }
+  if (i.balance_paise <= 0) return { error: 'This invoice is already paid.' }
+  const { error } = await adminClient().rpc('confirm_invoice_payment', { p_invoice: i.id, p_method: 'demo', p_reference: `demo-${i.id}-${i.balance_paise}`, p_amount_paise: i.balance_paise })
+  if (error) return { error: explain(error) }
+  revalidatePath('/account', 'layout')
+  return { ok: 'Payment received. Thank you!' }
+}
+export async function acceptContract(_: Result, form: FormData): Promise<Result> {
+  const name = String(form.get('name') ?? '').trim()
+  if (form.get('agree') !== 'on') return { error: 'Please tick the box to accept the terms.' }
+  if (!name || name.length > 120) return { error: 'Type your full name to accept.' }
+  return call('accept_contract', { p_membership: form.get('id'), p_name: name }, 'Thank you! Your membership is active and the first invoice is ready.')
+}
+export async function saveCompany(_: Result, form: FormData): Promise<Result> {
+  const b = readBilling(form, true)
+  if ('error' in b) return b
+  return call('save_company', { p_company: form.get('company'), p_name: b.name, p_gstin: b.gstin || null, p_address: b.address || null }, 'Saved. New invoices will use these details.')
+}
+export async function addTeamMember(_: Result, form: FormData): Promise<Result> {
+  const email = emailField.safeParse(form.get('email'))
+  if (!email.success) return { error: 'Enter a valid email address.' }
+  return call('add_team_member', { p_company: form.get('company'), p_email: email.data, p_name: String(form.get('name') ?? '').trim().slice(0, 120) || null }, 'Added. They can sign in with this email now.')
+}
+export async function removeTeamMember(_: Result, form: FormData): Promise<Result> {
+  return call('remove_team_member', { p_company: form.get('company'), p_email: form.get('email') }, 'Removed.')
 }

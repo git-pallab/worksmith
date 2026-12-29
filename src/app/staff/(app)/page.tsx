@@ -13,12 +13,13 @@ export default async function Today() {
   const stats: [string, React.ReactNode, string][] = [
     ['Bookings today', s.bookings_today, '/staff/bookings/'], ['Checked in', s.checked_in, '/staff/bookings/'], ['New leads', s.new_leads, '/staff/leads/'],
     ['Tours to confirm', s.tours_to_confirm, '/staff/tours/'], ['Cancellations to review', s.pending_cancellations, '/staff/cancellations/'],
-    ...(s.month_revenue_paise === null ? [] : [['Received this month', money(s.month_revenue_paise), '/staff/bookings/'] as [string, string, string]]),
+    ['Invoices overdue', s.overdue_invoices, '/staff/invoices/?show=overdue'], ['Memberships ending soon', s.memberships_ending, '/staff/memberships/?show=ending'],
+    ...(s.month_revenue_paise === null ? [] : [['Received this month', money(s.month_revenue_paise), '/staff/invoices/?show=paid'] as [string, string, string]]),
   ]
   return (
     <>
       <PageTitle action={<Link href="/staff/bookings/new/" className={btn}>New booking</Link>}>Today, {fmtDate(new Date())}</PageTitle>
-      <ul className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-6 md:grid-cols-3">{stats.map(([l, v, href]) => <li key={l}><Link href={href} className="block h-full border border-black/10 bg-white p-4 hover:border-brand"><span className="block text-2xl font-bold tabular-nums">{v}</span><span className="text-sm text-body">{l}</span></Link></li>)}</ul>
+      <ul className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">{stats.map(([l, v, href]) => <li key={l}><Link href={href} className="block h-full border border-black/10 bg-white p-4 hover:border-brand"><span className="block text-2xl font-bold tabular-nums">{v}</span><span className="text-sm text-body">{l}</span></Link></li>)}</ul>
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <section><h2 className="mb-3 text-lg">Who is coming</h2><BookingList rows={data as unknown as BookingRow[]} empty="No bookings for today yet." /></section>
         <div className="space-y-6">

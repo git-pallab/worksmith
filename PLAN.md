@@ -71,7 +71,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storag
 1. **Website and leads (built, not yet live):** all public pages in the current design; quote, tour and contact forms saving to the database.
 2. **Sign-in, inventory and dashboards (built, demo data):** roles, spaces and prices, the lead pipeline, tours and quotes.
 3. **Booking (built, demo payment):** live availability, holds, walk-ins, cancellation requests. Razorpay replaces the demo payment once Worksmith has an account.
-4. **GST invoices and memberships:** invoices, dues, refunds, contracts, renewals, company accounts, included room hours.
+4. **GST invoices and memberships (built, sample GST details):** invoices, dues, refunds, contracts, renewals, company accounts, included room hours. Invoices are printed or saved as PDF from the browser; emailing them follows with the email service.
 5. **Front desk and community:** QR check-in, visitor log, tickets, announcements, events.
 6. **Content and launch:** blog editor, post migration, redirects, sitemap, domain switch. WordPress stays live until this point.
 
@@ -85,7 +85,8 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 | Real prices, hourly rates and minimum duration (dummy values now) | Going live |
 | Razorpay account (KYC approved) | Going live with online payment |
 | Weekend and holiday hours; the site only states 9 AM to 6 PM for day passes and 24/7 for monthly members | Going live |
-| GSTIN, legal name, invoice number format, and whether listed prices include GST | Phase 4 |
+| GSTIN, legal name, invoice number format, and whether listed prices include GST | Issuing real invoices |
+| The membership agreement, checked by a lawyer (sample terms now) | First real membership |
 | Domain DNS access and an email sending address | Login codes and emails, phase 6 switch |
 
 ## To settle
@@ -93,6 +94,14 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 - The footer's social icons have no links on the current site, so they are left out until the addresses are provided.
 - The Solo Creator Pass (₹500/day) and Creative Collective (₹3,500/week) both list "use of meeting rooms". The weekly plan says 4 hours; the daily pass gives no limit and needs one.
 - The Team Synergy Pack says "free use of conference rooms" with no limit. It needs a monthly hour allowance.
+
+## How billing works
+
+- A booking gets its invoice when it is paid, and a credit note when it is refunded. A membership is invoiced when the contract is accepted, then every month on the same day; a scheduled job in Supabase does this every night.
+- Invoice numbers run without gaps for each financial year (April to March). Issued invoices can never be edited. Admin corrects mistakes with a credit note or a corrected invoice.
+- GST is always split into CGST and SGST, because the service is supplied at the building in Telangana. **Worksmith's accountant should confirm** this (especially for virtual offices), the SAC code 997212, and that invoicing on payment suits them.
+- Included room hours work for meeting and conference rooms; Admin chooses which in Spaces & prices. A booking is covered in full or not at all.
+- The deposit is written in the contract only. The app does not track whether it was received or returned.
 
 ## Running it
 
@@ -106,6 +115,7 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 **Before real customers use it:**
 1. Create a real Admin account (People > Add staff), and set real prices and spaces.
 2. Run `npm run demo:clear`. It also removes the demo Admin, so do step 1 first.
-3. Connect Razorpay.
-4. Set up an email sending service in Supabase (Authentication > Emails) and include `{{ .Token }}` in the Magic Link template, so customers receive the code.
-5. Set `DEMO_MODE=false`. While it is true, login codes are shown on screen, so anyone can sign in as any customer, and bookings are confirmed without money.
+3. In Settings, enter the legal name, GSTIN and address, and replace the sample contract terms. Do this after step 2, which removes the sample GSTIN.
+4. Connect Razorpay.
+5. Set up an email sending service in Supabase (Authentication > Emails) and include `{{ .Token }}` in the Magic Link template, so customers receive the code.
+6. Set `DEMO_MODE=false`. While it is true, login codes are shown on screen, so anyone can sign in as any customer, and bookings are confirmed without money.

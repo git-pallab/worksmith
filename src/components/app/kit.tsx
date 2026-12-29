@@ -20,11 +20,11 @@ const tones: Record<string, string> = {
   green: 'bg-green-100 text-green-900', amber: 'bg-amber-100 text-amber-900', red: 'bg-red-100 text-red-900', grey: 'bg-black/10 text-ink', blue: 'bg-blue-100 text-blue-900',
 }
 const tone: Record<string, string> = {
-  confirmed: 'green', completed: 'green', approved: 'green', accepted: 'green', won: 'green', paid: 'green', active: 'green',
+  confirmed: 'green', completed: 'green', approved: 'green', accepted: 'green', won: 'green', paid: 'green', active: 'green', due: 'blue', overdue: 'red', refund_due: 'amber', upcoming: 'blue',
   held: 'amber', pending: 'amber', requested: 'amber', unpaid: 'amber', sent: 'blue', new: 'blue', contacted: 'blue', tour_scheduled: 'blue', quote_sent: 'blue',
   cancelled: 'red', declined: 'red', lost: 'red', no_show: 'red',
 }
-const label: Record<string, string> = { held: 'Awaiting payment', quote_sent: 'Quote sent', no_show: 'No-show' }
+const label: Record<string, string> = { held: 'Awaiting payment', quote_sent: 'Quote sent', no_show: 'No-show', refund_due: 'Refund due', credit_note: 'Credit note' }
 export const Badge = ({ value }: { value: string }) => <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${tones[tone[value] ?? 'grey']}`}>{label[value] ?? words(value)}</span>
 
 export const Rows = ({ items }: { items: [string, React.ReactNode][] }) => (

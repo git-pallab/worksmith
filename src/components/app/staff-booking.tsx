@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { staffBook } from '@/app/staff/actions'
 import type { Hours, SpaceType } from '@/lib/catalog'
 import { money } from '@/lib/format'
+import { BillingFields } from './billing-fields'
 import { btn, Field, input } from './kit'
 import { SpacePicker, type Selection } from './space-picker'
 
@@ -24,13 +25,14 @@ export function StaffBooking({ types, hours }: { types: SpaceType[]; hours: Hour
         start(async () => {
           setError('')
           const { label: _label, total: _total, ...choice } = sel
-          const r = await staffBook({ ...choice, name: v('name'), email: v('email'), phone: v('phone'), method: v('method'), notes: v('notes') })
+          const r = await staffBook({ ...choice, name: v('name'), email: v('email'), phone: v('phone'), method: v('method'), notes: v('notes'), billing: { billing_name: v('billing_name'), gstin: v('gstin'), billing_address: v('billing_address') } })
           if (r.id) router.push(`/staff/bookings/${r.id}/`); else setError(r.error!)
         })
       }}>
         <p className="text-lg font-semibold">{sel ? `${sel.label}: ${money(sel.total)}` : 'Choose a free space'}</p>
         <Field label="Customer name"><input name="name" className={input} /></Field><Field label="Phone (optional)"><input name="phone" type="tel" className={input} /></Field><Field label="Email (optional)"><input name="email" type="email" className={input} /></Field>
-        <Field label="Payment"><select name="method" className={input}><option value="unpaid">Not paid yet</option><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option></select></Field>
+        <Field label="Payment"><select name="method" className={input}><option value="unpaid">Not paid yet</option><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option><option value="membership">Included membership hours</option></select></Field>
+        <details><summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Invoice to a business (GSTIN)</summary><div className="grid gap-3"><BillingFields /></div></details>
         <Field label="Notes (optional)"><textarea name="notes" rows={2} maxLength={1000} className={input} /></Field>
         {error && <p role="alert" className="text-sm font-medium text-brand">{error}</p>}
         <button className={`${btn} w-full`} disabled={!sel || pending}>{pending ? 'Booking…' : 'Confirm booking'}</button>

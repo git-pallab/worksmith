@@ -4,15 +4,15 @@ import { cache } from 'react'
 import { userClient } from './supabase/server'
 
 export type Role = 'member' | 'reception' | 'admin'
-export type Me = { id: string; email: string; role: Role; name: string | null; phone: string | null }
+export type Me = { id: string; email: string; role: Role; name: string | null; phone: string | null; billing: { billing_name: string | null; gstin: string | null; billing_address: string | null } }
 
 export const getMe = cache(async (): Promise<Me | null> => {
   const db = await userClient()
   const { data } = await db.auth.getUser()
   if (!data.user) return null
-  const { data: p, error } = await db.from('profiles').select('role, full_name, phone').eq('id', data.user.id).single()
+  const { data: p, error } = await db.from('profiles').select('role, full_name, phone, billing_name, gstin, billing_address').eq('id', data.user.id).single()
   if (error) throw new Error('Could not load the profile: ' + error.message)
-  return { id: data.user.id, email: data.user.email ?? '', role: p.role, name: p.full_name, phone: p.phone }
+  return { id: data.user.id, email: data.user.email ?? '', role: p.role, name: p.full_name, phone: p.phone, billing: { billing_name: p.billing_name, gstin: p.gstin, billing_address: p.billing_address } }
 })
 
 export async function requireMe(next = '/account/') {
