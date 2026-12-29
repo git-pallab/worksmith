@@ -4,16 +4,13 @@ import { createHmac } from 'node:crypto'
 import { headers } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 import { leadSchema, type LeadState } from '@/lib/lead-schema'
-import { site } from '@/lib/site'
+import { getContact } from '@/lib/content'
 
-const failed: LeadState = {
-  status: 'error',
-  message: `Sorry, we could not send your request. Please try again, or call us on ${site.phone}.`,
-}
+const failed = async (): Promise<LeadState> => ({ status: 'error', message: `Sorry, we could not send your request. Please try again, or call us on ${(await getContact()).phone}.` })
 
 export async function submitLead(_prev: LeadState, form: FormData): Promise<LeadState> {
   // Hidden field that people never see. A visible error, so a real person is never silently dropped.
-  if (form.get('leave_blank')) return failed
+  if (form.get('leave_blank')) return failed()
 
   const parsed = leadSchema.safeParse(Object.fromEntries(form))
   if (!parsed.success) {
@@ -25,7 +22,7 @@ export async function submitLead(_prev: LeadState, form: FormData): Promise<Lead
   const { SUPABASE_URL, SUPABASE_SECRET_KEY, IP_HASH_SECRET } = process.env
   if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
     console.error('Lead not saved: SUPABASE_URL or SUPABASE_SECRET_KEY is missing.')
-    return failed
+    return failed()
   }
 
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0].trim()
@@ -38,9 +35,9 @@ export async function submitLead(_prev: LeadState, form: FormData): Promise<Lead
 
   if (error) {
     if (error.message.includes('too_many_requests'))
-      return { status: 'error', message: `We already have several requests from you. Please call us on ${site.phone}.` }
+      return { status: 'error', message: `We already have several requests from you. Please call us on ${(await getContact()).phone}.` }
     console.error('Lead not saved:', error.code, error.message)
-    return failed
+    return failed()
   }
   return { status: 'ok' }
 }

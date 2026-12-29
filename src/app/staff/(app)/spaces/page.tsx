@@ -1,6 +1,8 @@
+import Link from 'next/link'
 import { ActionForm } from '@/components/app/form'
 import { btn, btnQuiet, Card, Field, input, PageTitle } from '@/components/app/kit'
 import { requireAdmin } from '@/lib/auth'
+import { getPlanTexts } from '@/lib/content'
 import { userClient } from '@/lib/supabase/server'
 import { savePlan, saveSpace, saveSpaceType } from '../../actions'
 
@@ -9,7 +11,7 @@ type Space = { id: string; name: string; capacity: number; price_paise: number |
 export default async function Spaces() {
   await requireAdmin()
   const db = await userClient()
-  const [types, spaces, plans] = await Promise.all([db.from('space_types').select('*').order('sort'), db.from('spaces').select('*').limit(1000), db.from('plans').select('*').order('per')])
+  const [types, spaces, plans] = await Promise.all([db.from('space_types').select('*').order('sort'), db.from('spaces').select('*').limit(1000), db.from('plans').select('*').order('per')]), names = await getPlanTexts()
   const error = types.error ?? spaces.error ?? plans.error
   if (error) throw new Error(error.message)
   const of = (slug: string) => (spaces.data as Space[]).filter(s => s.space_type === slug).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
@@ -25,7 +27,7 @@ export default async function Spaces() {
             <ul className="mt-2 space-y-3">{list.map(s => <li key={s.id}><ActionForm action={saveSpace}><input type="hidden" name="id" value={s.id} /><div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[2fr_1fr_1.4fr_auto_auto]"><input name="name" aria-label="Name" maxLength={80} defaultValue={s.name} className={input} /><input name="capacity" aria-label={`Capacity of ${s.name}`} type="number" min={1} max={500} defaultValue={s.capacity} className={input} /><input name="price" aria-label={`Own price for ${s.name}`} inputMode="decimal" placeholder="Standard price" defaultValue={s.price_paise === null ? '' : s.price_paise / 100} className={input} />{check('active', s.active, 'In use')}<button className={btnQuiet}>Save</button></div></ActionForm></li>)}</ul>
             <ActionForm action={saveSpace} className="mt-5 border-t border-black/10 pt-4"><input type="hidden" name="type" value={t.slug} /><div className="grid items-end gap-2 sm:grid-cols-[2fr_1fr_1.4fr_auto]"><Field label="Add a new one"><input name="name" maxLength={80} placeholder="Name" className={input} /></Field><Field label="Capacity"><input name="capacity" type="number" min={1} max={500} defaultValue={list[0]?.capacity ?? 1} className={input} /></Field><Field label="Own price (optional)"><input name="price" inputMode="decimal" className={input} /></Field><button className={btn}>Add</button></div></ActionForm></details>}
         </Card>) })}
-        <Card title="Plans on the Pricing page"><p className="mb-4 text-sm text-body">The Solo Creator Pass uses the Day Passes price above.</p>{plans.data!.map(p => <ActionForm key={p.slug} action={savePlan} className="mb-4"><input type="hidden" name="slug" value={p.slug} /><div className="flex items-end gap-3"><Field label={`${p.name}, per ${p.per.toLowerCase()} (₹)`}><input name="price" inputMode="decimal" defaultValue={p.price_paise / 100} className={input} /></Field><button className={btn}>Save</button></div></ActionForm>)}</Card>
+        <Card title="Plans on the Pricing page"><p className="mb-4 text-sm text-body">The {names['day-passes']?.name} uses the Day Passes price above. Names and texts are in <Link href="/staff/website/plans/" className="font-semibold text-brand underline">Website</Link>.</p>{plans.data!.map(p => <ActionForm key={p.slug} action={savePlan} className="mb-4"><input type="hidden" name="slug" value={p.slug} /><div className="flex items-end gap-3"><Field label={`${names[p.slug]?.name ?? p.name}, per ${p.per.toLowerCase()} (₹)`}><input name="price" inputMode="decimal" defaultValue={p.price_paise / 100} className={input} /></Field><button className={btn}>Save</button></div></ActionForm>)}</Card>
       </div>
     </>
   )

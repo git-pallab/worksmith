@@ -1,13 +1,14 @@
 import type { Invoice, InvoicePayment } from '@/lib/billing'
+import { getContact } from '@/lib/content'
 import { isDemo } from '@/lib/demo'
 import { exact, fmtDate, payMethod } from '@/lib/format'
-import { site } from '@/lib/site'
 
 type Related = { number: string; issued_on: string } | null
 type Credit = { id: string; number: string; total_paise: number }
 
 /** The printable document. Seller and buyer details come from the invoice itself, exactly as they were when it was issued. */
-export function InvoiceDoc({ invoice: i, credits, payments, related }: { invoice: Invoice; credits: Credit[]; payments: InvoicePayment[]; related: Related }) {
+export async function InvoiceDoc({ invoice: i, credits, payments, related }: { invoice: Invoice; credits: Credit[]; payments: InvoicePayment[]; related: Related }) {
+  const site = await getContact()
   const credit = i.kind === 'credit_note', half = Number(i.gst_percent) / 2
   const title = credit ? 'Credit Note' : i.seller.gstin ? 'Tax Invoice' : 'Invoice'
   const facts: [string, React.ReactNode][] = [

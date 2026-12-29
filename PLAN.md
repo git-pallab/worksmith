@@ -73,7 +73,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storag
 3. **Booking (built, demo payment):** live availability, holds, walk-ins, cancellation requests. Razorpay replaces the demo payment once Worksmith has an account.
 4. **GST invoices and memberships (built, sample GST details):** invoices, dues, refunds, contracts, renewals, company accounts, included room hours. Invoices are printed or saved as PDF from the browser; emailing them follows with the email service.
 5. **Front desk and community (built, demo data):** QR check-in, visitor log, tickets, announcements, events. Everything is shown inside the app; emailing replies and invitations follows with the email service.
-6. **Content and launch:** blog editor, post migration, redirects, sitemap, domain switch. WordPress stays live until this point.
+6. **Content (built) and launch (waiting for Worksmith):** blog editor, the three WordPress posts, questions, plan texts, contact details and legal pages are edited in Admin > Website; old addresses, sitemap and search engine tags are done. Launch follows the steps in "Launch day". WordPress stays live until then.
 
 WhatsApp is added after launch. The site can go live after phase 3 if phases 4 and 5 should follow later.
 
@@ -91,7 +91,7 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 
 ## To settle
 
-- The footer's social icons have no links on the current site, so they are left out until the addresses are provided.
+- The current site's social icons have no links. Enter the addresses in Website > Contact details and they appear in the footer.
 - The Solo Creator Pass (₹500/day) and Creative Collective (₹3,500/week) both list "use of meeting rooms". The weekly plan says 4 hours; the daily pass gives no limit and needs one.
 - How long to keep visitors' names and phone numbers. Nothing is deleted automatically yet.
 - The Team Synergy Pack says "free use of conference rooms" with no limit. It needs a monthly hour allowance.
@@ -112,6 +112,14 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 - A ticket is "to answer" after the customer writes and "waiting for customer" after staff reply. Staff notes are never sent to the customer. Staff can also raise tickets of their own, which customers do not see.
 - Announcements and events can be for all signed-in customers or for members only. Event seats cannot be overbooked.
 
+## How the website content works
+
+- Admin edits it under **Website**. Changes show on the site at once. Homepage wording, page photos and the descriptions of the space types are still part of the code.
+- A blog post is a draft, scheduled, or on the website. Scheduled posts appear by themselves within about 10 minutes. If the address of a published post changes, the old one forwards to it.
+- Pictures are made smaller in the browser before upload, which also removes hidden data such as the location. They are kept in the Supabase bucket `content`.
+- If two people edit the same page, the second save is refused instead of overwriting the first.
+- Posts are stored as structured text, not HTML, so nothing typed or pasted can run as code on the site.
+
 ## Running it
 
 - `npm run dev` starts the app. Settings go in `.env.local`; `.env.example` lists them.
@@ -127,4 +135,15 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 3. In Settings, enter the legal name, GSTIN and address, and replace the sample contract terms. Do this after step 2, which removes the sample GSTIN.
 4. Connect Razorpay.
 5. Set up an email sending service in Supabase (Authentication > Emails) and include `{{ .Token }}` in the Magic Link template, so customers receive the code.
-6. Set `DEMO_MODE=false`. While it is true, login codes are shown on screen, so anyone can sign in as any customer, and bookings are confirmed without money.
+6. Set `DEMO_MODE=false`, then **build again**. The build also decides whether Google may list the site; in demo mode it may not. While it is true, login codes are shown on screen, so anyone can sign in as any customer, and bookings are confirmed without money.
+
+## Launch day
+
+1. Finish "Before real customers use it" above.
+2. Put the app on a host that runs Next.js (for example Vercel) with every setting from `.env.example` except `SUPABASE_DB_URL`. Test it on the host's temporary address, including scanning a QR code with a phone.
+3. In Supabase, set the site address (Authentication > URL Configuration) to https://worksmith.in.
+4. Save a full backup of the WordPress site and its files.
+5. Point worksmith.in to the new host, and make www.worksmith.in forward to it. Leave the domain's email (MX) records as they are, or info@worksmith.in stops working.
+6. Check the homepage, one blog post, a booking, a login code and a payment on the real domain.
+7. In Google Search Console, submit https://worksmith.in/sitemap.xml.
+8. Keep WordPress available, but not public, for a month in case something is missing.

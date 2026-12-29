@@ -2,13 +2,14 @@ import Link from 'next/link'
 import { Badge, Card, Empty, PageTitle } from '@/components/app/kit'
 import { TicketForm } from '@/components/app/ticket-form'
 import { requireMe } from '@/lib/auth'
+import { getContact } from '@/lib/content'
 import { categoryName } from '@/lib/desk'
 import { fmtBoth } from '@/lib/format'
-import { site } from '@/lib/site'
 import { userClient } from '@/lib/supabase/server'
 
 export default async function Support() {
   const me = await requireMe('/account/support/')
+  const site = await getContact()
   const { data, error } = await (await userClient()).from('tickets').select('id, ref, category, subject, status, updated_at').eq('user_id', me.id).order('updated_at', { ascending: false }).limit(100)
   if (error) throw new Error(error.message)
   return (

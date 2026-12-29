@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import { getPrices } from '@/lib/catalog'
-import { money } from '@/lib/format'
-import { amenities, experiences, faqs, plans, site } from '@/lib/site'
+import { fmtDate, money } from '@/lib/format'
+import { getContact, getFaqs, getPlanTexts, type PostCard } from '@/lib/content'
+import { amenities, experiences, plans } from '@/lib/site'
 import { spaceHref, spaces } from '@/lib/spaces'
 import { LeadForm } from './lead-form'
 import { Slider } from './slider'
@@ -57,18 +58,18 @@ export const SpaceGrid = async () => {
 }
 
 export async function Plans() {
-  const prices = await getPrices()
+  const [prices, texts] = await Promise.all([getPrices(), getPlanTexts()])
   const [top, ...rest] = plans
-  const card = (p: (typeof plans)[number], cls: string, dark = false) => (
-    <article key={p.name} className={`flex flex-col p-6 sm:p-8 ${cls}`}>
+  const card = (p: (typeof plans)[number], cls: string, dark = false) => { const t = texts[p.priceKey] ?? { name: '', text: '', items: [] }; return (
+    <article key={p.priceKey} className={`flex flex-col p-6 sm:p-8 ${cls}`}>
       {dark && <p className="mx-auto mb-5 rounded-full bg-brand px-7 py-3 text-sm">Top Plan</p>}
-      <h3 className={`text-2xl lg:text-3xl ${dark ? 'text-center' : ''}`}>{p.name}</h3>
-      <p className={`mt-4 ${dark ? 'text-center text-body-dark' : 'text-body'}`}>{p.text}</p>
+      <h3 className={`text-2xl lg:text-3xl ${dark ? 'text-center' : ''}`}>{t.name}</h3>
+      <p className={`mt-4 ${dark ? 'text-center text-body-dark' : 'text-body'}`}>{t.text}</p>
       {prices?.[p.priceKey] !== undefined && <p className={`mt-5 ${dark ? 'text-center' : ''}`}><span className="text-4xl font-bold">{money(prices[p.priceKey])}</span> / {p.per}</p>}
-      <ul className="my-7 flex-1 space-y-3 text-[0.95rem] font-medium">{p.items.map(i => <li key={i} className="flex gap-3.5"><svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#d50100" /><path d="m5.8 10.3 2.8 2.8 5.6-6" fill="none" stroke="#fff" strokeWidth="2" /></svg>{i}</li>)}</ul>
-      <Button href={p.space === 'day-passes' ? '/booking-space/?space=day-passes' : `/get-quote/?space=${p.space}`}>{p.space === 'day-passes' ? 'Book Now' : 'Get Quote'}<span className="sr-only"> for {p.name}</span></Button>
+      <ul className="my-7 flex-1 space-y-3 text-[0.95rem] font-medium">{t.items.map(i => <li key={i} className="flex gap-3.5"><svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#d50100" /><path d="m5.8 10.3 2.8 2.8 5.6-6" fill="none" stroke="#fff" strokeWidth="2" /></svg>{i}</li>)}</ul>
+      <Button href={p.space === 'day-passes' ? '/booking-space/?space=day-passes' : `/get-quote/?space=${p.space}`}>{p.space === 'day-passes' ? 'Book Now' : 'Get Quote'}<span className="sr-only"> for {t.name}</span></Button>
     </article>
-  )
+  ) }
   return (
     <section className="shell grid gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2 lg:col-start-2"><Eyebrow>Membership Plans</Eyebrow><h2 className="title">Find Your<br />Perfect Workspace.</h2></div>
@@ -78,7 +79,7 @@ export async function Plans() {
   )
 }
 
-export const Faq = () => (
+export const Faq = async () => (
   <section className="shell grid gap-12 lg:grid-cols-2 lg:gap-20">
     <div className="relative min-h-110 lg:min-h-0">
       <Image src="/images/desk-window.webp" alt="A member working at a desk by the window" fill sizes="(max-width: 1024px) 100vw, 620px" className="object-cover" />
@@ -86,17 +87,19 @@ export const Faq = () => (
     </div>
     <div className="lg:py-12">
       <Eyebrow>Questions Answered</Eyebrow><h2 className="title mb-6">Everything You Need to Know</h2>
-      {faqs.map(([q, a], i) => (
+      {(await getFaqs()).map(({ q, a }, i) => (
         <details key={q} name="faq" open={i === 0} className="group border-b border-black/20">
           <summary className="flex cursor-pointer list-none justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">{q}<svg viewBox="0 0 20 20" className="mt-1 size-5 shrink-0 text-brand transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 7 7 7 7-7" /></svg></summary>
-          <p className="pb-5 leading-7 text-body">{a}</p>
+          <p className="pb-5 leading-7 whitespace-pre-line text-body">{a}</p>
         </details>
       ))}
     </div>
   </section>
 )
 
-export const Contact = () => (
+export async function Contact() {
+  const site = await getContact()
+  return (
   <section className="shell grid items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
     <div>
       <Eyebrow>Contact Us</Eyebrow><h2 className="title">Get in Touch.</h2>
@@ -110,14 +113,15 @@ export const Contact = () => (
     </div>
     <LeadForm kind="contact" title="Got Questions? We're Here to Help!" />
   </section>
-)
+  )
+}
 
-export const Posts = ({ posts }: { posts: { slug: string; title: string; date: string; image: string; excerpt: string }[] }) => (
+export const Posts = ({ posts }: { posts: PostCard[] }) => (
   <ul className="grid gap-7 lg:grid-cols-3">
     {posts.map(p => (
       <li key={p.slug} className="relative flex flex-col bg-white">
-        <div className="relative h-48 lg:h-96"><Image src={p.image} alt="" fill sizes="(max-width: 1024px) 100vw, 410px" className="object-cover" /></div>
-        <div className="p-7"><time dateTime={p.date} className="text-sm text-body">{new Date(p.date).toLocaleDateString('en-IN', { dateStyle: 'long', timeZone: 'UTC' })}</time><h3 className="mt-3 text-2xl"><a href={`/${p.slug}/`} className="after:absolute after:inset-0 hover:text-brand">{p.title}</a></h3><p className="mt-3 leading-6 text-body">{p.excerpt}</p></div>
+        <div className="relative h-48 lg:h-96"><Image src={p.cover} alt={p.cover_alt} fill sizes="(max-width: 1024px) 100vw, 410px" className="object-cover" /></div>
+        <div className="p-7"><time dateTime={p.published_at} className="text-sm text-body">{fmtDate(p.published_at)}</time><h3 className="mt-3 text-2xl"><a href={`/${p.slug}/`} className="after:absolute after:inset-0 hover:text-brand">{p.title}</a></h3><p className="mt-3 leading-6 text-body">{p.excerpt}</p></div>
       </li>
     ))}
   </ul>

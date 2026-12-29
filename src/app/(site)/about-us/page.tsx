@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { Button, Eyebrow, PageHero } from '@/components/ui'
 
-export const metadata = { title: 'About Us', alternates: { canonical: '/about-us/' } }
+export const metadata = { title: 'About Us', description: 'The story behind Worksmith, a coworking space in Gachibowli, Hyderabad, founded by IIM Calcutta alumni.', alternates: { canonical: '/about-us/' } }
 
 export default function About() {
   return (

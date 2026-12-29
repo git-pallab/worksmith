@@ -2,14 +2,22 @@ import Image from 'next/image'
 import { Amenities, Contact, Experience, Faq, Plans, Posts, SpaceGrid } from '@/components/sections'
 import { TourStrip } from '@/components/tour-strip'
 import { Button, Eyebrow } from '@/components/ui'
-import posts from '@/content/posts.json'
+import { JsonLd } from '@/components/json-ld'
+import { getContact, getPosts, socials } from '@/lib/content'
+import { siteUrl } from '@/lib/site'
+
+// Edits show at once; this catches scheduled blog posts.
+export const revalidate = 600
+export const metadata = { alternates: { canonical: '/' } }
 
 const features = [['w-network', 'Flexible Workspaces.', 'bg-brand'], ['w-community', 'Supportive Community.', 'bg-night'], ['w-meeting', 'Modern Amenities.', 'bg-night']]
 const nearby = [['Gachibowli', 'Prime IT & Business Hub'], ['~800 m', 'Raidurg Metro'], ['~2 km', 'DLF Cyber City'], ['~5-10 mins', 'Outer Ring Road'], ['~10 mins', 'HITECH City'], ['~30-40 mins', 'Hyderabad Airport']]
 
-export default function Home() {
+export default async function Home() {
+  const [posts, c] = await Promise.all([getPosts(3), getContact()])
   return (
     <>
+      <JsonLd data={{ '@type': 'LocalBusiness', name: 'Worksmith', url: siteUrl, image: `${siteUrl}/images/hero-1.jpg`, logo: `${siteUrl}/logo.svg`, telephone: c.phone, email: c.email, address: c.address, sameAs: socials.map(([k]) => c[k]).filter(Boolean) }} />
       <section aria-label="Photos of Worksmith" className="relative h-[60svh] overflow-hidden bg-night lg:h-[calc(100svh-7rem)]">
         {['hero-1.jpg', 'hero-2.jpg', 'hero-3.jpg', 'hero-4.webp'].map((src, i) => <Image key={src} src={`/images/${src}`} alt="" fill preload={i === 0} sizes="100vw" className="slide object-cover" style={{ animationDelay: `${i * 5}s` }} />)}
       </section>

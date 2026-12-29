@@ -5,7 +5,7 @@ import { getMe } from '@/lib/auth'
 import { getBookable } from '@/lib/catalog'
 import { pickSpace } from '@/lib/spaces'
 
-export const metadata = { title: 'Book a Space', alternates: { canonical: '/booking-space/' } }
+export const metadata = { title: 'Book a Space', description: 'See live availability and book a desk, meeting room or day pass at Worksmith in Gachibowli, Hyderabad.', alternates: { canonical: '/booking-space/' } }
 
 export default async function Booking({ searchParams }: PageProps<'/booking-space'>) {
   const [{ space }, { types, hours }, me] = await Promise.all([searchParams, getBookable(), getMe()])

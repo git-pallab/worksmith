@@ -42,3 +42,9 @@
 .prose li { @apply my-1.5; }
 .prose strong { @apply text-ink; }
 .prose a { @apply text-brand underline; }
+.prose blockquote { @apply my-6 border-l-4 border-brand pl-5 text-ink; }
+.prose hr { @apply my-8 border-black/15; }
+.prose table { @apply w-full border-collapse text-left; }
+.prose th, .prose td { @apply min-w-32 border border-black/15 px-4 py-2.5 align-top; }
+.prose li > p, .prose th > p, .prose td > p { @apply my-0; }
+.prose th { @apply bg-mist font-semibold text-ink; }

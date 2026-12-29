@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { Amenities, Experience } from '@/components/sections'
 import { Eyebrow, PageHero } from '@/components/ui'
 
-export const metadata = { title: 'Facilities & Amenities', alternates: { canonical: '/facilities/' } }
+export const metadata = { title: 'Facilities & Amenities', description: 'High-speed Wi-Fi, meeting rooms, phone booths, coffee bar, parking and more at Worksmith in Gachibowli.', alternates: { canonical: '/facilities/' } }
 
 export default function Facilities() {
   return (

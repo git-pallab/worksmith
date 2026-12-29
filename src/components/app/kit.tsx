@@ -21,7 +21,7 @@ const tones: Record<string, string> = {
 }
 const tone: Record<string, string> = {
   confirmed: 'green', completed: 'green', approved: 'green', accepted: 'green', won: 'green', paid: 'green', active: 'green', due: 'blue', overdue: 'red', refund_due: 'amber', upcoming: 'blue',
-  held: 'amber', open: 'amber', answered: 'blue', resolved: 'green', expected: 'blue', inside: 'green', going: 'green', visited: 'green', active_member: 'green', showing: 'green', scheduled: 'blue', pending: 'amber', requested: 'amber', unpaid: 'amber', sent: 'blue', new: 'blue', contacted: 'blue', tour_scheduled: 'blue', quote_sent: 'blue',
+  held: 'amber', open: 'amber', answered: 'blue', resolved: 'green', expected: 'blue', inside: 'green', going: 'green', visited: 'green', active_member: 'green', showing: 'green', on_the_website: 'green', scheduled: 'blue', pending: 'amber', requested: 'amber', unpaid: 'amber', sent: 'blue', new: 'blue', contacted: 'blue', tour_scheduled: 'blue', quote_sent: 'blue',
   cancelled: 'red', declined: 'red', lost: 'red', no_show: 'red',
 }
 const label: Record<string, string> = { held: 'Awaiting payment', quote_sent: 'Quote sent', no_show: 'No-show', refund_due: 'Refund due', credit_note: 'Credit note' }
