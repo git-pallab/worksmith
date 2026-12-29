@@ -126,6 +126,7 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 - `npm run db:migrate` applies new files from `supabase/migrations`. Never edit a file that has already been applied; add a new one.
 - `npm run test:db` tests the booking and permission rules in a temporary database.
 - `npm run demo:load` creates or resets the demo accounts and activity. Logins are written to `DEMO-LOGINS.local.md`, which is not committed.
+- **Online demo:** hosted on Vercel, in Mumbai like the database. It uses the same database as your computer, so changes made in one show in the other, and `demo:load` resets both and changes the passwords. With `DEMO_PASSCODE` set, people must enter the passcode before they see any page; hosted on Vercel in demo mode without one, the site refuses to open. The address and passcode are in `DEMO-ONLINE.local.md`, which is not committed. To put new changes online run `npx vercel deploy --prod`. To lock everyone out, change `DEMO_PASSCODE` on Vercel and deploy again.
 
 **Changing the dummy data:** sign in as Admin. Spaces & prices holds prices, desks, rooms and capacity. Settings holds opening hours, open days, holidays, GST and hold time.
 
@@ -135,7 +136,7 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 3. In Settings, enter the legal name, GSTIN and address, and replace the sample contract terms. Do this after step 2, which removes the sample GSTIN.
 4. Connect Razorpay.
 5. Set up an email sending service in Supabase (Authentication > Emails) and include `{{ .Token }}` in the Magic Link template, so customers receive the code.
-6. Set `DEMO_MODE=false`, then **build again**. The build also decides whether Google may list the site; in demo mode it may not. While it is true, login codes are shown on screen, so anyone can sign in as any customer, and bookings are confirmed without money.
+6. Set `DEMO_MODE=false` and remove `DEMO_PASSCODE`, then **build again**. The build also decides whether Google may list the site; in demo mode it may not. While it is true, login codes are shown on screen, so anyone can sign in as any customer, and bookings are confirmed without money.
 
 ## Launch day
 

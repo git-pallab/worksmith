@@ -21,7 +21,7 @@ const published = async (ok: string) => { revalidatePath('/', 'layout'); revalid
 const parse = (f: FormData, k: string): unknown => { try { return JSON.parse(String(f.get(k))) } catch { return null } }
 
 // Addresses that belong to other pages.
-const taken = new Set(['about-us', 'facilities', 'pricing', 'contact-us', 'booking-space', 'book-a-tour', 'get-quote', 'blog', 'login', 'checkout', 'account', 'staff', 'api', 'images', 'icons', 'category', 'author', 'tag', 'feed', 'sample-page', 'privacy-policy', 'terms-conditions'])
+const taken = new Set(['about-us', 'facilities', 'pricing', 'contact-us', 'booking-space', 'book-a-tour', 'get-quote', 'blog', 'login', 'checkout', 'account', 'staff', 'api', 'demo', 'images', 'icons', 'category', 'author', 'tag', 'feed', 'sample-page', 'privacy-policy', 'terms-conditions'])
 
 export async function savePost(_: Result, f: FormData): Promise<Result> {
   const id = text(f, 'id'), act = text(f, 'do'), title = text(f, 'title', 200), slug = slugify(text(f, 'slug', 200) || title), body = cleanDoc(parse(f, 'body')), at = text(f, 'at'), cover = safeImage(f.get('cover')) 
