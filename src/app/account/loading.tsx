@@ -1,3 +1,7 @@
-export default function Loading() {
-  return <p role="status" className="animate-pulse py-10 text-body">Loading…</p>
+'use client'
+import { usePathname } from 'next/navigation'
+import { AccountBones, Loading } from '@/components/app/skeleton'
+
+export default function AccountLoading() {
+  return <Loading><AccountBones path={usePathname()} /></Loading>
 }

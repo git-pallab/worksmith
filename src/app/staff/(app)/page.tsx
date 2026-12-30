@@ -24,12 +24,13 @@ export default async function Today({ searchParams }: PageProps<'/staff'>) {
   ])
   const failed = bookings.error ?? visits.error ?? tours.error
   if (failed) throw new Error(failed.message)
-  const all = bookings.data as unknown as BookingRow[], next = all.filter(b => !b.checked_in_at && parseRange(b.during).end > now), inside = all.filter(b => b.checked_in_at), rows = show === 'all' ? all : show === 'in' ? inside : next
+  const all = bookings.data as unknown as BookingRow[], next = all.filter(b => !b.checked_in_at && !b.no_show_at && parseRange(b.during).end > now), inside = all.filter(b => b.checked_in_at), rows = show === 'all' ? all : show === 'in' ? inside : next
   const owing = all.filter(b => stillDue(b) > 0), owed = owing.reduce((n, b) => n + stillDue(b), 0), desks = s.occupancy.find(o => o.name === 'Flexible Desks')
   const hour = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(now) % 24
   const open = isOpen(today, hours) ? `Open ${hourLabel(hours.open)} to ${hourLabel(hours.close)}.` : 'Closed today.'
   const waiting = ([
     [s.pending_cancellations, 'undo-2', plural(s.pending_cancellations, 'cancellation') + ' to decide', 'The customer is waiting for an answer', '/staff/cancellations/'],
+    [desk.pending_changes, 'calendar-clock', plural(desk.pending_changes, 'booking change') + ' to decide', 'The customer would like another day or time', '/staff/cancellations/#changes'],
     [desk.open_tickets, 'life-buoy', plural(desk.open_tickets, 'support request') + ' to answer', 'The longest wait comes first', '/staff/tickets/'],
     [s.new_leads, 'users-round', plural(s.new_leads, 'new lead'), 'Nobody has contacted them yet', '/staff/leads/'],
     [s.tours_to_confirm, 'footprints', plural(s.tours_to_confirm, 'tour') + ' to confirm', 'Choose a time with the customer', '/staff/tours/'],
@@ -42,14 +43,14 @@ export default async function Today({ searchParams }: PageProps<'/staff'>) {
       <Stats items={[
         ['Checked in today', desk.members_in + inside.length, `${plural(desk.members_in, 'member')}, ${plural(inside.length, 'booking')}`, '/staff/?show=in'],
         ['Visitors inside', desk.visitors_inside, `${desk.visitors_expected} still to come`, '/staff/visitors/'],
-        ...(desks ? [['Desks free today', desks.total - desks.booked, `of ${desks.total} flexible desks`, '/staff/bookings/new/'] as [string, number, string, string]] : []),
+        ...(desks ? [['Desks free today', desk.desks_free, `of ${desks.total} flexible desks`, '/staff/floor/'] as [string, number, string, string]] : []),
         ['Still to collect', money(owed), owing.length ? `From ${plural(owing.length, 'booking')} today` : 'Everything today is paid', '/staff/?show=all'],
         ...(s.month_revenue_paise === null ? [] : [['Received this month', money(s.month_revenue_paise), 'All payments, less refunds', '/staff/invoices/?show=paid'] as [string, string, string, string]]),
       ]} />
       <div className="grid items-start gap-5 xl:grid-cols-[1.75fr_1fr]">
         <div className="min-w-0 space-y-5">
-          <Card flush title="Who is coming" action={<Views label="Bookings to show" current={show} items={[['next', 'Next', '/staff/'], ['all', 'All day', '/staff/?show=all'], ['in', 'Checked in', '/staff/?show=in']]} />}><BookingTable today rows={rows} empty={all.length ? show === 'in' ? 'Nobody is checked in yet.' : 'Everyone booked for today has arrived.' : 'No bookings for today yet.'} /></Card>
-          <Card title="Booked today"><ul className="space-y-3">{s.occupancy.map(o => <li key={o.name} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[11rem_1fr_5rem]"><span>{o.name}</span><span className="font-semibold tabular-nums sm:order-last sm:text-right">{o.booked} of {o.total}</span><span className="max-sm:col-span-2"><Bar used={o.booked} of={o.total} label={`${o.booked} of ${o.total} ${o.name} booked`} /></span></li>)}</ul></Card>
+          <Card flush title="Who is coming" action={<Views label="Bookings to show" current={show} items={[['next', 'Next', '/staff/'], ['all', 'All day', '/staff/?show=all'], ['in', 'Checked in', '/staff/?show=in']]} />}><BookingTable today rows={rows} empty={all.length ? show === 'in' ? 'Nobody is checked in yet.' : 'Nobody else is expected today.' : 'No bookings for today yet.'} /></Card>
+          <Card title="Booked today" action={<Link href="/staff/floor/" className={`${textLink} text-sm`}>Floor plan</Link>}><ul className="space-y-3">{s.occupancy.map(o => <li key={o.name} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[11rem_1fr_5rem]"><span>{o.name}</span><span className="font-semibold tabular-nums sm:order-last sm:text-right">{o.booked} of {o.total}</span><span className="max-sm:col-span-2"><Bar used={o.booked} of={o.total} label={`${o.booked} of ${o.total} ${o.name} booked`} /></span></li>)}</ul></Card>
         </div>
         <div className="min-w-0 space-y-5">
           <Card flush title="Needs you" action={waiting.length > 0 && <Chip tone="red">{waiting.reduce((n, [x]) => n + x, 0)}</Chip>}>{waiting.length ? <ul className="divide-y divide-line border-t border-line">{waiting.map(([, icon, title, text, href]) => <ListLink key={href} href={href} icon={icon} title={title} text={text} />)}</ul> : <p className="px-5 pb-6 text-body">Nothing is waiting. Well done.</p>}</Card>

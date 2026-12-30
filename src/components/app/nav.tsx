@@ -49,8 +49,8 @@ export function StaffShell({ groups, name, role, signOut, children }: { groups: 
     return () => window.removeEventListener('keydown', key)
   }, [])
   const out = <form action={signOut}><button className="flex min-h-10.5 w-full items-center gap-2.5 rounded-lg px-3 text-[0.95rem] font-semibold hover:bg-mist focus-visible:-outline-offset-3"><Icon name="log-out" className="size-5 text-body" />Sign out</button></form>
-  const main = groups[0].links, desk = groups.flatMap(g => g.links).find(l => l.href === '/staff/visitors/')!
-  const tabs: StaffLink[] = [...main, { href: '/staff/find/', label: 'Find', icon: 'scan-line' }, desk], other = !tabs.some(l => isOn(path, l))
+  const link = (href: string) => groups.flatMap(g => g.links).find(l => l.href === href)!
+  const tabs: StaffLink[] = [link('/staff/'), link('/staff/calendar/'), { href: '/staff/find/', label: 'Find', icon: 'scan-line' }, { ...link('/staff/floor/'), label: 'Floor' }], other = !tabs.some(l => isOn(path, l))
   return (
     <div className="min-h-svh bg-mist lg:flex print:bg-white">
       <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-semibold focus:not-sr-only focus:fixed! focus:top-3 focus:left-3">Skip to the page</a>

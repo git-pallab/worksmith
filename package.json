@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:db": "node supabase/tests/run.mjs && node supabase/tests/booking.mjs && node supabase/tests/billing.mjs && node supabase/tests/community.mjs && node supabase/tests/content.mjs",
+    "test:db": "node supabase/tests/run.mjs && node supabase/tests/booking.mjs && node supabase/tests/billing.mjs && node supabase/tests/community.mjs && node supabase/tests/content.mjs && node supabase/tests/changes.mjs",
     "check:db": "node scripts/check-supabase.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "demo:load": "node scripts/demo.mjs load",

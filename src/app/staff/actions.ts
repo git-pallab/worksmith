@@ -8,7 +8,7 @@ import { call, done, edited, paise, readBilling, text } from '@/lib/form'
 import { gstinValid } from '@/lib/gst'
 import { normalizePhone } from '@/lib/lead-schema'
 import { explain, type Result } from '@/lib/result'
-import { leadStatuses } from '@/lib/staff'
+import { dayRange, leadStatuses } from '@/lib/staff'
 import { adminClient, userClient } from '@/lib/supabase/server'
 
 // The database checks the person's role on every one of these calls. Server-side checks
@@ -129,11 +129,16 @@ export async function saveContractTerms(_: Result, f: FormData): Promise<Result>
   if (!terms) return { error: 'Enter the terms.' }
   return edited((await userClient()).from('locations').update({ contract_terms: terms }).eq('id', f.get('id')).select('id'), 'Saved. New contracts will use these terms.')
 }
+/** A new closed day does not cancel anything, so say when someone already booked it. */
+async function onThatDay(day: string) {
+  const { count } = await (await userClient()).from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'confirmed').overlaps('during', dayRange(day))
+  return count ? `Added. ${count === 1 ? '1 booking is' : `${count} bookings are`} already on this day. Find ${count === 1 ? 'it' : 'them'} under Bookings and offer another day.` : 'Added.'
+}
 export async function addClosure(_: Result, f: FormData): Promise<Result> {
   const day = text(f, 'day'), reason = text(f, 'reason', 120)
   if (!z.iso.date().safeParse(day).success || !reason) return { error: 'Choose a date and enter a reason.' }
   const r = await (await userClient()).from('closures').insert({ location_id: f.get('location'), day, reason }).select('day')
-  return r.error?.code === '23505' ? { error: 'That date is already in the list.' } : edited(Promise.resolve(r), 'Added.')
+  return r.error?.code === '23505' ? { error: 'That date is already in the list.' } : edited(Promise.resolve(r), await onThatDay(day))
 }
 export async function removeClosure(_: Result, f: FormData) {
   return edited((await userClient()).from('closures').delete().eq('location_id', f.get('location')).eq('day', f.get('day')).select('day'), 'Removed.')

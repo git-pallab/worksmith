@@ -88,6 +88,12 @@ export async function requestCancellation(_: Result, form: FormData): Promise<Re
   if (!reason) return { error: 'Please tell us why.' }
   return call('request_cancellation', { p_booking: form.get('id'), p_reason: reason.slice(0, 1000) }, 'Request sent. Our team will reply here.')
 }
+export async function requestChange(_: Result, form: FormData): Promise<Result> {
+  const v = z.object({ id: uuid, day: z.iso.date(), end: z.iso.date().nullable(), from: z.string().regex(/^\d\d:00$/).nullable(), to: z.string().regex(/^\d\d:00$/).nullable() }).safeParse(Object.fromEntries(['id', 'day', 'end', 'from', 'to'].map(k => [k, form.get(k)])))
+  if (!v.success) return { error: 'Please check the date and time.' }
+  return call('request_change', { p_booking: v.data.id, p_start: v.data.day, p_end: v.data.end, p_from: v.data.from, p_to: v.data.to, p_message: String(form.get('message') ?? '').trim().slice(0, 1000) || null }, 'Request sent. Our team will answer here.')
+}
+export async function withdrawChange(_: Result, form: FormData): Promise<Result> { return call('withdraw_change', { p_request: form.get('id') }, 'Withdrawn.') }
 export async function answerQuote(_: Result, form: FormData): Promise<Result> {
   const accept = form.get('answer') === 'accept'
   return call('answer_quote', { p_quote: form.get('id'), p_accept: accept }, accept ? 'Thank you! Our team will contact you to finish the paperwork.' : 'Quote declined.')

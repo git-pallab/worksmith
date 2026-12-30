@@ -1,6 +1,7 @@
 export type Result = { ok?: string; error?: string } | null
 
 const messages: Record<string, string> = {
+  no_double_booking: 'This was just booked by someone else. Please choose another time or space.',
   not_available: 'Sorry, this was just booked by someone else. Please choose another time or space.',
   closed_that_day: 'We are closed on that day. Please choose another date.',
   outside_hours: 'That time is outside opening hours.',
@@ -20,6 +21,14 @@ const messages: Record<string, string> = {
   refund_too_large: 'The refund cannot be more than what was paid.',
   already_paid: 'This is already paid.',
   cannot_check_in: 'Check-in is only possible on the day of the booking.',
+  change_closed: 'This booking can no longer be changed.',
+  change_waiting: 'You already asked for a change. Please wait for our answer, or withdraw it first.',
+  nothing_changed: 'Choose a different day, time or place first.',
+  already_here: 'This person is already checked in, so the start cannot move. You can change the end or the room.',
+  too_early_no_show: 'It is too early for a no-show: 30 minutes after the start for rooms, or after closing time for desks.',
+  cannot_no_show: 'This booking was already checked in, cancelled or updated. Please reload the page.',
+  block_invalid: 'Choose an end after the start and after now, at most a year long.',
+  reason_required: 'Please write a few words first.',
   cannot_move: 'Choose a free space of the same kind.',
   cannot_answer: 'This quote can no longer be answered.',
   already_invoiced: 'The invoice is already issued. Ask our team if its details need correcting.',

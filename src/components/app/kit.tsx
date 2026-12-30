@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { words } from '@/lib/format'
 import { Icon, type IconName } from '../icon'
 import { Crumbs } from '../ui'
+import { LinkHint } from './link-hint'
 
 export const input = 'min-h-11 w-full rounded-lg border border-black/20 bg-white px-3 py-2 text-base text-ink disabled:opacity-50'
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-[0.95rem] font-semibold whitespace-nowrap transition-colors disabled:opacity-50'
@@ -65,11 +66,11 @@ export const Rows = ({ items, wide }: { items: [string, React.ReactNode][]; wide
 )
 
 export const Tabs = ({ items, current, label: name = 'Filter' }: { items: { href: string; label: string; key: string; count?: number }[]; current: string; label?: string }) => (
-  <nav aria-label={name} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">{items.map(t => <Link key={t.key} href={t.href} aria-current={t.key === current ? 'page' : undefined} className={`min-h-11 shrink-0 px-3.5 py-2.5 text-[0.95rem] font-semibold focus-visible:-outline-offset-3 ${t.key === current ? 'text-brand-dark shadow-[inset_0_-2px_0_#d50100]' : 'text-body hover:text-ink'}`}>{t.label}{t.count !== undefined && ` (${t.count})`}</Link>)}</nav>
+  <nav aria-label={name} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">{items.map(t => <Link key={t.key} href={t.href} aria-current={t.key === current ? 'page' : undefined} className={`relative min-h-11 shrink-0 px-3.5 py-2.5 text-[0.95rem] font-semibold focus-visible:-outline-offset-3 ${t.key === current ? 'text-brand-dark shadow-[inset_0_-2px_0_#d50100]' : 'text-body hover:text-ink'}`}>{t.label}{t.count !== undefined && ` (${t.count})`}<LinkHint /></Link>)}</nav>
 )
 /** A few views of the same page, side by side. */
 export const Views = ({ items, current, label: name }: { items: [key: string, label: string, href: string][]; current: string; label: string }) => (
-  <nav aria-label={name} className="inline-flex gap-0.5 rounded-[10px] bg-[#ecebe7] p-[3px]">{items.map(([key, text, href]) => <Link key={key} href={href} scroll={false} aria-current={key === current ? 'page' : undefined} className={`grid min-h-9.5 place-items-center rounded-[7px] px-3.5 text-sm font-semibold ${key === current ? 'bg-white shadow-[0_1px_2px_rgb(0_0_0/0.12)]' : 'text-body hover:text-ink'}`}>{text}</Link>)}</nav>
+  <nav aria-label={name} className="inline-flex gap-0.5 rounded-[10px] bg-[#ecebe7] p-[3px]">{items.map(([key, text, href]) => <Link key={key} href={href} scroll={false} aria-current={key === current ? 'page' : undefined} className={`relative grid min-h-9.5 place-items-center rounded-[7px] px-3.5 text-sm font-semibold ${key === current ? 'bg-white shadow-[0_1px_2px_rgb(0_0_0/0.12)]' : 'text-body hover:text-ink'}`}>{text}<LinkHint /></Link>)}</nav>
 )
 
 export const Avatar = ({ name, className = 'size-9 text-[0.8rem]' }: { name: string; className?: string }) => {

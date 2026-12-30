@@ -8,7 +8,7 @@ A Next.js website and management app on Supabase. It replaces the WordPress site
 |---|---|
 | Seat selection | Hybrid. Rooms, cabins and dedicated desks are picked individually. Flexible desks are booked by count; the system assigns a free seat and reception can move it. |
 | Payment | Day passes and hourly rooms are paid online and confirmed instantly. Cabins, dedicated desks, team plans and virtual office go through a quote. |
-| Cancellation | The customer sends a request. Reception or Admin approves or declines it, and decides the refund. |
+| Cancellation | The customer sends a request. Reception or Admin approves or declines it, and decides the refund. A request for another day or time works the same way. |
 | Sign-in | Browse freely, then verify with an email code at checkout. No passwords for customers. |
 | Notifications | Email and in-app at launch. WhatsApp follows once the business number and templates are approved. |
 | Content | Blog, FAQs, plans and prices are edited in the Admin dashboard. WordPress is retired. |
@@ -19,7 +19,8 @@ A Next.js website and management app on Supabase. It replaces the WordPress site
 | Area | Admin | Reception | User |
 |---|---|---|---|
 | Spaces, prices, website content | Edit | View | Public view |
-| Bookings | All | Create walk-ins, move, check in | Own only |
+| Bookings | All | Create walk-ins, change, move, check in, mark no-shows | Own only; ask for a change |
+| Rooms and desks out of use | Set, lift | Set, lift | No |
 | Leads, tours, quotes | All, assign, reports | Work leads, schedule tours, send quotes | Own quotes and tours |
 | Cancellation and refunds | Approve | Approve | Request |
 | Invoices and payments | All, credit notes | Record payments, send invoices | Own, download |
@@ -55,7 +56,7 @@ Every bookable thing, including each flexible desk, is one row in `spaces`. The 
 
 - **Places:** locations, space_types, spaces, rates, blackouts
 - **People:** profiles (role), companies, company_members
-- **Bookings:** bookings, booking_items, cancellation_requests, check_ins, visitors
+- **Bookings:** bookings, booking_items, booking_events (history and team notes), change_requests, space_blocks (out of use), cancellation_requests, check_ins, visitors
 - **Sales:** leads, lead_events, tours, quotes, quote_items
 - **Money:** plans, memberships, contracts, invoices, invoice_items, payments, refunds
 - **Service and content:** tickets, ticket_messages, announcements, events, posts, faqs, notifications
@@ -76,9 +77,9 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storag
 6. **Content (built) and launch (waiting for Worksmith):** blog editor, the three WordPress posts, questions, plan texts, contact details and legal pages are edited in Admin > Website; old addresses, sitemap and search engine tags are done. Launch follows the steps in "Launch day". WordPress stays live until then.
 
 **Redesign (approved 29 December 2026), in three steps:**
-1. **Website (built, not yet in the online demo):** new homepage, booking page with a week of days and an hour grid for each room, checkout, pricing, enquiry forms, facilities, about and blog.
-2. **Customer, reception and admin screens (built, not yet in the online demo):** side menu and search for staff, bottom menu on phones, breadcrumbs, tables that become blocks on phones, a board for leads, and a Home screen for customers.
-3. **New features (next):** room calendar, floor plan, changing a booking, reports.
+1. **Website (built, in the online demo):** new homepage, booking page with a week of days and an hour grid for each room, checkout, pricing, enquiry forms, facilities, about and blog.
+2. **Customer, reception and admin screens (built, in the online demo):** side menu and search for staff, bottom menu on phones, breadcrumbs, tables that become blocks on phones, a board for leads, and a Home screen for customers.
+3. **New features (built, not yet in the online demo):** room calendar, floor plan, changing a booking, no-shows, rooms and desks out of use, reports, and grey loading shapes on every page that has to fetch something.
 
 WhatsApp is added after launch. The site can go live after phase 3 if phases 4 and 5 should follow later.
 
@@ -123,6 +124,17 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 - Leads move between stages on the board under **Leads and tours**, by dragging or with the menu on the card. Lost leads, and leads won more than 30 days ago, are only in the list.
 - Support requests are called tickets in the code. A request is "to answer" after the customer writes and "waiting for customer" after staff reply. Staff notes are never sent to the customer. Staff can also add requests of their own, which customers do not see.
 - Announcements and events can be for all signed-in customers or for members only. Event seats cannot be overbooked.
+
+## How changing bookings works
+
+- **Calendar** shows the rooms booked by the hour, by day, week or month. On a computer a booking can be dragged to another time or room. Nothing changes until **Save change** is pressed, and the price difference is shown first. On a phone, open the booking and choose the new time.
+- If a paid booking becomes longer or dearer, the difference is due at reception. When it is paid, the old invoice gets a credit note and a new invoice is issued. If it becomes shorter or cheaper, the difference is shown as a refund to give back. Staff can also keep the old price.
+- A new time of the same length at the same rate keeps its price and its invoice, even if prices have changed since.
+- Customers ask for another day or time from their booking. Staff approve or decline it under **Booking requests**, together with cancellations. The old time stays reserved until then.
+- A booking can be marked as a no-show, and checking the customer in later undoes that. Every change is kept in the history of the booking, where staff can also add notes. Customers see neither.
+- **Floor plan** shows who is where now, or at any day and time. It is a simple drawing made from the list of spaces, not a drawing of the real floor.
+- A room or desk can be marked as out of use for some hours or days. It cannot be booked then. Bookings that were already there stay, and staff are told to move them.
+- **Reports** are for Admin only. Income is all invoices before GST, less credit notes. A running month is compared with the same days of the month before.
 
 ## How the website content works
 

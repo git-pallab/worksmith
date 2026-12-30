@@ -24,6 +24,7 @@ async function removeAll() {
   await db.query('delete from public.tickets where user_id in (select id from demo_users) or (user_id is null and id in (select ticket_id from public.ticket_messages where author in (select id from demo_users)))')
   await db.query('delete from public.announcements where id = any($1) or created_by in (select id from demo_users)', [news])
   await db.query('delete from public.events where id = any($1) or created_by in (select id from demo_users)', [events])
+  await db.query('delete from public.space_blocks where created_by in (select id from demo_users)')
   // Demo invoices, contracts and companies, in the order their links allow. Real ones are never touched.
   await db.query(`create temp table demo_companies on commit drop as select company_id id from public.company_members where is_owner and email like '%' || $1::text`, [domain])
   await db.query(`create temp table demo_invoices on commit drop as select id from public.invoices where buyer_email like '%' || $1::text
@@ -78,7 +79,7 @@ try {
       await book('meeting-rooms', day, '14:00', '16:00', 1, people[(i + 4) % 8], 'card')
       if (i % 2) await book('conference-rooms', day, '11:00', '14:00', 1, people[(i + 2) % 8], 'bank_transfer')
     }
-    await book('day-passes', open[1], null, null, 1, 'Asha Rao', 'demo', ids.customer)
+    const pass = await book('day-passes', open[1], null, null, 1, 'Asha Rao', 'demo', ids.customer)
     const board = await book('board-rooms', open[3], '10:00', '13:00', 1, 'Asha Rao', 'demo', ids.customer)
     if (board) await q(`insert into public.cancellation_requests (booking_id, reason) values ($1, 'Our client moved the meeting to next month.')`, [board])
 
@@ -95,6 +96,12 @@ try {
     await q(`update public.tours set status = 'confirmed', scheduled_at = ($2::date + time '13:00') at time zone 'Asia/Kolkata' where lead_id = $1`, [l6, open[2]])
     await q(`update public.leads set status = 'tour_scheduled' where id = $1`, [l6])
     const l7 = await lead({ kind: 'quote', ...by(people[5]), company: 'Shah Exports', space_type: 'dedicated-desks', team_size: 6, source_page: '/get-quote/' }); await q(`update public.leads set status = 'won' where id = $1`, [l7])
+
+    // Two places out of use, and a customer who would like to come on another day.
+    const block = (name, from, to, reason) => q(`insert into public.space_blocks (space_id, during, reason, created_by) select id, tstzrange($2::timestamptz, $3::timestamptz), $4, $5 from public.spaces where name = $1`, [name, from, to, reason, ids.reception])
+    await block('Conference Room 2', `${open[1]}T14:00+05:30`, `${open[1]}T16:00+05:30`, 'Repair: projector')
+    await block('Desk F 31', `${open[0]}T00:00+05:30`, `${open[5]}T18:00+05:30`, 'Broken chair')
+    if (pass) await q(`insert into public.change_requests (booking_id, during, message) select $1, tstzrange(($2::date + open_time) at time zone timezone, ($2::date + close_time) at time zone timezone, '[)'), 'My train arrives a few days later.' from public.locations where id = $3`, [pass, open[4], loc.id])
 
     // Contracts: one running for the demo customer, one ending soon with an unpaid month, one waiting for acceptance.
     await q(`select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)`, [ids.admin, JSON.stringify({ sub: ids.admin, role: 'authenticated' })])

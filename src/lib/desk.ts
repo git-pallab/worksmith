@@ -25,7 +25,7 @@ export async function getAnnouncements(limit = 50): Promise<Announcement[]> {
   return data
 }
 
-export type Desk = { visitors_expected: number; visitors_inside: number; members_in: number; open_tickets: number }
+export type Desk = { visitors_expected: number; visitors_inside: number; members_in: number; open_tickets: number; pending_changes: number; desks_free: number }
 export const getDesk = cache(async (): Promise<Desk> => {
   const { data, error } = await (await userClient()).rpc('desk_summary')
   if (error) throw new Error(error.message)

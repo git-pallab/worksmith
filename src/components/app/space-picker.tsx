@@ -5,6 +5,7 @@ import type { Hours, SpaceType } from '@/lib/catalog'
 import { hourLabel, isoDay, money } from '@/lib/format'
 import { dayText, firstOpenDay, hh, isOpen, plusDays, shortHour } from '@/lib/hours'
 import { Card, Field, input } from './kit'
+import { LineBones, RoomBones } from './skeleton'
 
 type Desk = { space_id: string; available: boolean; total_paise: number }
 type Room = { space_id: string; name: string; capacity: number; price_paise: number; taken: number[] }
@@ -128,7 +129,7 @@ export function SpacePicker({ types, hours, wish = {}, showCounts, onChange }: {
         {hourly && <p className="mb-3.5 text-body">Choose a start, then a last hour if you need longer. Grey hours are taken{t.min_units > 1 && `. The shortest booking is ${t.min_units} hours`}.</p>}
         <div aria-live="polite">
           {closed || now?.error ? <p className="font-medium text-brand-dark">{closed || now?.error}</p>
-            : !now ? <p className="text-body">{start ? 'Checking…' : 'Choose a date.'}</p>
+            : !now ? start ? hourly ? <RoomBones /> : <LineBones /> : <p className="text-body">Choose a date.</p>
             : !hourly ? <p className="font-semibold" data-testid="free">{showCounts && `${open.length} of ${now.spaces!.length} desks free. `}{enough && open.length ? <span className="text-green-800">{plural(people, 'desk')} available for {multi && end && end !== start ? 'these dates' : 'this date'}.</span> : <span className="text-brand-dark">{open.length ? `We do not have ${people} desks together on ${multi && end ? 'these dates' : 'this date'}. Try fewer desks or another date.` : `Fully booked for ${multi && end ? 'these dates' : 'this date'}. Please choose another date.`}</span>}</p>
             : (note || lost) && <p className="mb-3 font-medium text-brand-dark">{note || 'That time was just taken. Please choose another one.'}</p>}
         </div>
