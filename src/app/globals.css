@@ -13,6 +13,15 @@
   --color-line: #e5e4e0;
   --color-body: #605e5a;
   --color-body-dark: #b9b9b7;
+  /* Soft backgrounds with their own text colour, for status labels and notes. */
+  --color-good: #12633d;
+  --color-good-soft: #e4f3ea;
+  --color-warn: #7f4c00;
+  --color-warn-soft: #fcf0da;
+  --color-info: #1b5795;
+  --color-info-soft: #e6eff9;
+  --color-plum: #6a3d7c;
+  --color-plum-soft: #f3eaf6;
 }
 
 @layer base {

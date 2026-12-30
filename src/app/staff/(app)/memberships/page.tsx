@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Badge, btn, Empty, PageTitle, Tabs } from '@/components/app/kit'
+import { Badge, btn, Card, Empty, PageTitle, Table, Tabs, Who } from '@/components/app/kit'
+import { Icon } from '@/components/icon'
 import { requireStaff } from '@/lib/auth'
 import { membershipFields, membershipState, spaceNames, type Membership } from '@/lib/billing'
 import { fmtDate, isoDay, money } from '@/lib/format'
@@ -19,9 +20,9 @@ export default async function Memberships({ searchParams }: PageProps<'/staff/me
   const rows = data as unknown as Membership[]
   return (
     <>
-      <PageTitle action={me.role === 'admin' && <Link href="/staff/memberships/new/" className={btn}>New membership</Link>}>Memberships</PageTitle>
+      <PageTitle action={me.role === 'admin' && <Link href="/staff/memberships/new/" className={btn}><Icon name="plus" className="size-4.5" />New membership</Link>}>Memberships</PageTitle>
       <Tabs current={show} items={Object.entries(tabs).map(([key, label]) => ({ key, label, href: `/staff/memberships/?show=${key}` }))} />
-      {rows.length ? <ul className="space-y-2">{rows.map(m => <li key={m.id}><Link href={`/staff/memberships/${m.id}/`} className="flex items-center justify-between gap-4 border border-black/10 bg-white p-4 hover:border-brand"><span className="min-w-0"><span className="block font-semibold">{m.companies.name}</span><span className="block text-sm text-body">{m.description}{m.membership_spaces.length > 0 && `: ${spaceNames(m)}`}</span><span className="block text-sm text-body">{m.ref} · {fmtDate(m.start_date)} to {fmtDate(m.end_date)}</span>{m.follow_up && <span className="mt-1 block text-sm font-medium text-brand">{m.follow_up}</span>}</span><span className="shrink-0 text-right"><Badge value={membershipState(m) === 'sent' ? 'pending' : membershipState(m)} /><span className="mt-1.5 block font-semibold">{money(m.quantity * m.price_paise)}</span><span className="text-sm text-body">a month + GST</span></span></Link></li>)}</ul> : <Empty>No memberships here.</Empty>}
+      {rows.length ? <Card flush><Table label="Memberships" cols={[['Company', 'max-md:w-full'], ['Covers', 'max-md:w-full'], ['Term', 'text-body max-md:w-full max-md:text-sm'], ['Monthly fee', 'md:text-right'], ['Status', 'max-md:ml-auto md:text-right']]} rows={rows.map(m => ({ key: m.id, cells: [<Who key="w" name={m.companies.name} sub={m.ref} href={`/staff/memberships/${m.id}/`} />, <span key="c">{m.description}{m.membership_spaces.length > 0 && <span className="block text-sm text-body">{spaceNames(m)}</span>}{m.follow_up && <span className="mt-1 block text-sm font-semibold text-warn">{m.follow_up}</span>}</span>, `${fmtDate(m.start_date)} to ${fmtDate(m.end_date)}`, <span key="p"><strong className="font-semibold tabular-nums">{money(m.quantity * m.price_paise)}</strong><span className="text-sm text-body md:block"> + GST</span></span>, <Badge key="b" value={membershipState(m) === 'sent' ? 'pending' : membershipState(m)} />] }))} /></Card> : <Empty>No memberships here.</Empty>}
     </>
   )
 }

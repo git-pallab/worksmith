@@ -23,12 +23,12 @@ export async function InvoiceDoc({ invoice: i, credits, payments, related }: { i
     ...(credit ? [] : [[i.balance_paise < 0 ? 'To be refunded' : 'Balance due', Math.abs(i.balance_paise), true] as [string, number, boolean]]),
   ]
   return (
-    <article className="border border-black/10 bg-white p-5 text-sm sm:p-10 print:border-0 print:p-0" aria-label={`${title} ${i.number}`}>
-      {isDemo() && <p className="mb-6 border-2 border-dashed border-amber-500 p-2 text-center font-semibold text-amber-800">SAMPLE from the demo. Not valid for tax.</p>}
+    <article className="rounded-xl border border-line bg-white p-5 text-sm sm:p-10 print:rounded-none print:border-0 print:p-0" aria-label={`${title} ${i.number}`}>
+      {isDemo() && <p className="mb-6 rounded-lg border-2 border-dashed border-amber-500 p-2 text-center font-semibold text-amber-800">SAMPLE from the demo. Not valid for tax.</p>}
       <header className="flex flex-col items-start justify-between gap-6 border-b-3 sm:flex-row print:flex-row border-brand pb-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="max-w-xs min-w-0"><img src="/logo.svg" alt="Worksmith" width={176} height={31} className="mb-4 h-auto w-44" /><p className="font-semibold">{i.seller.name}</p><p className="text-body">{i.seller.address}</p><p className="text-body">{site.phone} · {site.email}</p>{i.seller.gstin && <p className="mt-1">GSTIN: <strong>{i.seller.gstin}</strong></p>}</div>
-        <div className="shrink-0"><h1 className="mb-3 text-2xl sm:text-right">{title}</h1><dl className="grid grid-cols-[auto_auto] gap-x-5 gap-y-1">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="text-body">{k}</dt><dd className="font-medium sm:text-right">{v}</dd></div>)}</dl></div>
+        <div className="shrink-0"><h2 className="mb-3 text-2xl sm:text-right">{title}</h2><dl className="grid grid-cols-[auto_auto] gap-x-5 gap-y-1">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="text-body">{k}</dt><dd className="font-medium sm:text-right">{v}</dd></div>)}</dl></div>
       </header>
       <section className="py-6"><h2 className="mb-1 text-xs font-semibold tracking-wide text-body uppercase">{credit ? 'Credit to' : 'Bill to'}</h2><p className="text-base font-semibold">{i.buyer_name}</p>{i.buyer_address && <p className="whitespace-pre-line text-body">{i.buyer_address}</p>}{i.buyer_email && <p className="text-body">{i.buyer_email}</p>}{i.buyer_gstin && <p className="mt-1">GSTIN: <strong>{i.buyer_gstin}</strong></p>}</section>
       <table className="w-full border-y border-black/15"><thead><tr className="bg-mist text-left"><th className="p-2 sm:p-3">Description</th><th className="hidden p-3 sm:table-cell print:table-cell">SAC</th><th className="p-2 text-right sm:p-3">Qty</th><th className="p-2 text-right sm:p-3">Amount</th></tr></thead>

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BookingList, bookingFields, type BookingRow } from '@/components/app/booking-list'
-import { btn, btnQuiet, Field, input, PageTitle } from '@/components/app/kit'
+import { btn, btnDark, btnQuiet, Field, input, PageTitle } from '@/components/app/kit'
+import { Icon } from '@/components/icon'
 import { requireStaff } from '@/lib/auth'
 import { dayRange } from '@/lib/staff'
 import { userClient } from '@/lib/supabase/server'
@@ -18,8 +19,8 @@ export default async function Bookings({ searchParams }: PageProps<'/staff/booki
   if (error) throw new Error(error.message)
   return (
     <>
-      <PageTitle action={<Link href="/staff/bookings/new/" className={btn}>New booking</Link>}>Bookings</PageTitle>
-      <form className="mb-5 grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto_auto]"><Field label="Name, phone, email or booking number"><input name="q" defaultValue={q} className={input} /></Field><Field label="Date"><input name="date" type="date" defaultValue={date} className={input} /></Field><Field label="Status"><select name="status" defaultValue={status} className={input}><option value="">All</option><option value="confirmed">Confirmed</option><option value="held">Awaiting payment</option><option value="cancelled">Cancelled</option><option value="expired">Expired</option></select></Field><button className={btn}>Search</button><Link href="/staff/bookings/" className={btnQuiet}>Clear</Link></form>
+      <PageTitle action={<Link href="/staff/bookings/new/" className={btn}><Icon name="plus" className="size-4.5" />New booking</Link>}>Bookings</PageTitle>
+      <form className="mb-5 grid items-end gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]"><Field label="Name, phone, email or booking number"><input name="q" defaultValue={q} className={input} /></Field><Field label="Date"><input name="date" type="date" defaultValue={date} className={input} /></Field><Field label="Status"><select name="status" defaultValue={status} className={input}><option value="">All</option><option value="confirmed">Confirmed</option><option value="held">Awaiting payment</option><option value="cancelled">Cancelled</option><option value="expired">Expired</option></select></Field><div className="flex gap-2"><button className={`${btnDark} flex-1`}>Search</button><Link href="/staff/bookings/" className={btnQuiet}>Clear</Link></div></form>
       <BookingList rows={data as unknown as BookingRow[]} empty="No bookings match." />
       {data.length === 100 && <p className="mt-4 text-sm text-body">Showing the latest 100. Use the search to narrow the list.</p>}
     </>

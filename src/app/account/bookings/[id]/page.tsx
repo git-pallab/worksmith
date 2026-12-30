@@ -2,8 +2,9 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { requestCancellation } from '@/app/customer-actions'
 import { ActionForm } from '@/components/app/form'
-import { Badge, btnQuiet, Card, Field, input, PageTitle, Rows } from '@/components/app/kit'
+import { AccountTitle, Badge, btnDanger, btnQuiet, Card, Chip, Field, input, Note, Rows, textLink } from '@/components/app/kit'
 import { Qr } from '@/components/app/qr'
+import { Icon } from '@/components/icon'
 import { requireMe } from '@/lib/auth'
 import { fmtBoth, money, parseRange, payMethod, whenText, words } from '@/lib/format'
 import { getContact } from '@/lib/content'
@@ -16,18 +17,23 @@ export default async function Booking({ params, searchParams }: PageProps<'/acco
   if (!b) notFound()
   if (b.status === 'held') redirect(`/checkout/${id}/`)
   const requests = (b.cancellation_requests as { id: string; status: string; refund_paise: number | null; staff_note: string | null; created_at: string }[]).sort((a, c) => a.created_at.localeCompare(c.created_at))
-  const canCancel = b.status === 'confirmed' && !b.checked_in_at && parseRange(b.during).start > new Date() && !requests.some(r => r.status === 'pending')
+  const waiting = requests.some(r => r.status === 'pending'), canCancel = b.status === 'confirmed' && !b.checked_in_at && parseRange(b.during).start > new Date() && !waiting
+  const places = b.booking_items.map((i: { spaces: { name: string } }) => i.spaces?.name).join(', '), entry = b.status === 'confirmed' && !b.checked_in_at && parseRange(b.during).end > new Date(), address = (await getContact()).address
   return (
-    <div className="space-y-5">
-      {isNew && b.status === 'confirmed' && <p role="status" className="bg-green-700 p-4 font-semibold text-white">Your booking is confirmed. We look forward to seeing you!</p>}
-      <PageTitle action={<Badge value={b.status} />}>{b.space_types.name}</PageTitle>
-      <Card><Rows items={[['Booking', b.ref], ['When', whenText(b.during)], ['Where', b.booking_items.map((i: { spaces: { name: string } }) => i.spaces?.name).join(', ')], ['Address', (await getContact()).address], ['Total', money(b.amount_paise)], ['GST included', b.gst_paise > 0 && money(b.gst_paise)], ['Included hours used', b.covered_hours || null], ['Notes', b.notes]]} /></Card>
-      {b.status === 'confirmed' && !b.checked_in_at && parseRange(b.during).end > new Date() && <Card title="Check-in code"><div className="flex flex-wrap items-center gap-5"><Qr path={`/staff/bookings/${id}/`} label={`Check-in code for ${b.ref}`} /><p className="min-w-52 flex-1 text-body">Show this code at reception when you arrive, or give your booking number, <strong className="text-ink">{b.ref}</strong>. <Link href="/account/visitors/" className="font-semibold text-brand underline">Expecting a visitor?</Link></p></div></Card>}
-      {b.checked_in_at && <p className="font-semibold text-green-700">Checked in {fmtBoth(b.checked_in_at)}</p>}
-      {b.payments.length > 0 && <Card title="Payments"><Rows items={[...b.payments.map((p: { kind: string; method: string; created_at: string; amount_paise: number }) => [`${words(p.kind)} (${payMethod(p.method)}), ${fmtBoth(p.created_at)}`, `${p.kind === 'refund' ? '−' : ''}${money(p.amount_paise)}`] as [string, React.ReactNode]), ...b.invoices.map((i: { id: string; number: string; kind: string }) => [i.kind === 'invoice' ? 'Invoice' : 'Credit note', <Link key={i.id} href={`/account/invoices/${i.id}/`} className="text-brand underline">{i.number}</Link>] as [string, React.ReactNode])]} /></Card>}
-      {requests.length > 0 && <Card title="Cancellation">{requests.map(r => <div key={r.id} className="mb-3"><Badge value={r.status} /><p className="mt-2 text-body">{r.status === 'pending' ? 'Our team is reviewing your request.' : r.status === 'approved' ? `Cancelled. Refund: ${money(r.refund_paise ?? 0)}.` : 'Your request was declined and the booking still stands.'} {r.staff_note}</p></div>)}</Card>}
-      {canCancel && <Card title="Need to cancel?"><p className="mb-4 text-sm text-body">Send a request and our team will review it, including any refund.</p><ActionForm action={requestCancellation}><input type="hidden" name="id" value={id} /><Field label="Reason"><textarea name="reason" rows={3} maxLength={1000} className={input} /></Field><button className={`${btnQuiet} mt-3`}>Send cancellation request</button></ActionForm></Card>}
-      <Link href="/account/" className="inline-block py-2 font-semibold text-brand">Back to all bookings</Link>
-    </div>
+    <>
+      <AccountTitle back={['My bookings', '/account/bookings/']} here={b.ref} action={<Badge value={b.status} />}>{b.space_types.name}</AccountTitle>
+      {isNew && b.status === 'confirmed' && <Note tone="green" icon="circle-check" className="mb-4 sm:mb-5"><strong>Your booking is confirmed.</strong> We look forward to seeing you!</Note>}
+      <div className={`grid items-start gap-4 sm:gap-5 ${entry ? 'lg:grid-cols-[20rem_1fr]' : ''}`}>
+        {entry && <Card className="grid justify-items-center text-center"><Qr path={`/staff/bookings/${id}/`} label={`Check-in code for ${b.ref}`} /><p className="mt-3 text-lg font-semibold">{places}</p><p className="text-body">{whenText(b.during)}</p><p className="mt-3 text-sm text-body">Show this code at reception, or give your booking number, <strong className="text-ink">{b.ref}</strong>.</p></Card>}
+        <div className="min-w-0 space-y-4 sm:space-y-5">
+          {b.checked_in_at && <Note tone="green" icon="circle-check">Checked in {fmtBoth(b.checked_in_at)}</Note>}
+          {requests.map(r => <Note key={r.id} tone={r.status === 'approved' ? 'green' : r.status === 'pending' ? 'amber' : 'grey'} icon={r.status === 'pending' ? 'clock' : 'info'}><strong>Cancellation {r.status === 'pending' ? 'requested' : words(r.status).toLowerCase()}.</strong> {r.status === 'pending' ? 'Our team is reviewing your request.' : r.status === 'approved' ? `Refund: ${money(r.refund_paise ?? 0)}.` : 'The booking still stands.'} {r.staff_note}</Note>)}
+          {entry && <div className="grid grid-cols-2 gap-2.5"><Link href="/account/visitors/" className={btnQuiet}><Icon name="user-plus" className="size-4.5" />Invite a visitor</Link><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Worksmith, ' + address)}`} target="_blank" rel="noreferrer" className={btnQuiet}><Icon name="map-pin" className="size-4.5" />Open map</a></div>}
+          <Card title="Booking"><Rows items={[['Booking', b.ref], ['When', whenText(b.during)], ['Where', places], ['Address', address], ['Notes', b.notes]]} /></Card>
+          <Card title="Payment" action={b.payments.length > 0 && b.status !== 'cancelled' && <Chip tone="green" icon="check">Paid</Chip>}><Rows items={[['Total', money(b.amount_paise)], ['GST included', b.gst_paise > 0 && money(b.gst_paise)], ['Included hours used', b.covered_hours || null], ...b.payments.map((p: { kind: string; method: string; created_at: string; amount_paise: number }) => [`${words(p.kind)} (${payMethod(p.method)}), ${fmtBoth(p.created_at)}`, `${p.kind === 'refund' ? '−' : ''}${money(p.amount_paise)}`] as [string, React.ReactNode]), ...b.invoices.map((i: { id: string; number: string; kind: string }) => [i.kind === 'invoice' ? 'Invoice' : 'Credit note', <Link key={i.id} href={`/account/invoices/${i.id}/`} className={textLink}>{i.number}</Link>] as [string, React.ReactNode])]} /></Card>
+          {canCancel && <Card title="Need to cancel?"><p className="mb-4 text-[0.95rem] text-body">Send a request and our team will review it, including any refund.</p><ActionForm action={requestCancellation}><input type="hidden" name="id" value={id} /><Field label="Reason"><textarea name="reason" rows={3} maxLength={1000} className={input} /></Field><button className={`${btnDanger} mt-3 max-sm:w-full`}><Icon name="calendar-x" className="size-4.5" />Send cancellation request</button></ActionForm></Card>}
+        </div>
+      </div>
+    </>
   )
 }

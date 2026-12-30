@@ -1,6 +1,6 @@
 import { ActionForm } from '@/components/app/form'
-import { btn, btnQuiet, Card, Empty, Field, input, PageTitle } from '@/components/app/kit'
-import { VisitorList } from '@/components/app/visitor-list'
+import { btnDark, btnQuiet, Card, Empty, Field, input, PageTitle, Who } from '@/components/app/kit'
+import { VisitorRows } from '@/components/app/visitor-list'
 import { requireStaff } from '@/lib/auth'
 import { type Visitor, visitorFields, visitorState } from '@/lib/desk'
 import { fmtDate, fmtTime, isoDay } from '@/lib/format'
@@ -19,16 +19,16 @@ export default async function Visitors({ searchParams }: PageProps<'/staff/visit
   const rows = visits.data as Visitor[], expected = rows.filter(v => visitorState(v) === 'expected'), inside = rows.filter(v => visitorState(v) === 'inside'), rest = rows.filter(v => !expected.includes(v) && !inside.includes(v)), now = day === today
   return (
     <>
-      <PageTitle action={<form className="flex items-end gap-2"><input name="day" type="date" aria-label="Day" defaultValue={day} key={day} className={input} /><button className={btnQuiet}>Show</button></form>}>Visitors, {now ? 'today' : fmtDate(day)}</PageTitle>
-      <div className="grid items-start gap-6 xl:grid-cols-[2fr_1fr]">
-        <div className="space-y-8">
-          {now && <section><h2 className="mb-3 text-lg">Inside now ({inside.length})</h2><VisitorList rows={inside} today empty="No visitors inside." /></section>}
-          {day >= today && <section><h2 className="mb-3 text-lg">Expected ({expected.length})</h2><VisitorList rows={expected} today={now} empty="Nobody else is expected." /></section>}
-          {(rest.length > 0 || day < today) && <section><h2 className="mb-3 text-lg">{day < today ? 'Visits' : 'Left and cancelled'}</h2><VisitorList rows={rest} today={now} empty="No visits on this day." /></section>}
+      <PageTitle sub={now ? 'Today' : fmtDate(day)} action={<form className="flex items-end gap-2"><input name="day" type="date" aria-label="Day" defaultValue={day} key={day} className={input} /><button className={btnQuiet}>Show</button></form>}>Visitors</PageTitle>
+      <div className="grid items-start gap-6 xl:grid-cols-[1.75fr_1fr]">
+        <div className="min-w-0 space-y-5">
+          {now && <Card flush title={`Inside now (${inside.length})`}><VisitorRows rows={inside} today empty="No visitors inside." /></Card>}
+          {day >= today && <Card flush title={`Expected (${expected.length})`}><VisitorRows rows={expected} today={now} empty="Nobody else is expected." /></Card>}
+          {(rest.length > 0 || day < today) && <Card flush title={day < today ? 'Visits' : 'Left and cancelled'}><VisitorRows rows={rest} today={now} empty="No visits on this day." /></Card>}
         </div>
-        <div className="space-y-6">
-          {now && <Card title="Visitor without an invitation"><ActionForm key={rows.length} action={logVisitor} className="grid gap-3"><Field label="Visitor’s name"><input name="name" maxLength={120} className={input} /></Field><Field label="Who are they meeting?"><input name="host" maxLength={200} className={input} /></Field><Field label="Phone (optional)"><input name="phone" type="tel" maxLength={30} className={input} /></Field><Field label="Purpose (optional)"><input name="purpose" maxLength={200} className={input} /></Field><button className={btn}>Log arrival</button></ActionForm></Card>}
-          <section><h2 className="mb-3 text-lg">Members checked in ({members.data!.length})</h2>{members.data!.length ? <ul className="divide-y divide-black/10 border border-black/10 bg-white">{(members.data as unknown as { email: string; at: string; companies: { name: string } }[]).map(m => <li key={m.email} className="flex justify-between gap-3 px-4 py-2.5 text-sm"><span className="min-w-0"><span className="block truncate font-medium">{m.email}</span><span className="text-body">{m.companies.name}</span></span><span className="shrink-0">{fmtTime(m.at)}</span></li>)}</ul> : <Empty>Nobody yet.</Empty>}</section>
+        <div className="min-w-0 space-y-5">
+          {now && <Card title="Visitor without an invitation"><ActionForm key={rows.length} action={logVisitor} className="grid gap-3"><Field label="Visitor’s name"><input name="name" maxLength={120} className={input} /></Field><Field label="Who are they meeting?"><input name="host" maxLength={200} className={input} /></Field><Field label="Phone (optional)"><input name="phone" type="tel" maxLength={30} className={input} /></Field><Field label="Purpose (optional)"><input name="purpose" maxLength={200} className={input} /></Field><button className={btnDark}>Log arrival</button></ActionForm></Card>}
+          <Card flush title={`Members checked in (${members.data!.length})`}>{members.data!.length ? <ul className="divide-y divide-line border-t border-line">{(members.data as unknown as { email: string; at: string; companies: { name: string } }[]).map(m => <li key={m.email} className="flex items-center justify-between gap-3 px-5 py-2.5"><Who name={m.email} sub={m.companies.name} /><span className="shrink-0 text-sm text-body">{fmtTime(m.at)}</span></li>)}</ul> : <Empty bare>Nobody yet.</Empty>}</Card>
         </div>
       </div>
     </>

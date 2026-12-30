@@ -10,5 +10,5 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const me = await getMe()
   // Staff do everything from the staff area.
   if (me && me.role !== 'member') redirect('/staff/')
-  return <div className="min-h-svh bg-mist pb-24 sm:pb-10 print:bg-white print:p-0"><AccountNav signOut={signOut} /><main className="mx-auto w-full max-w-4xl px-4 py-6 sm:py-10 print:max-w-none print:p-0">{children}</main></div>
+  return <div className="min-h-svh bg-mist pb-24 sm:pb-12 print:bg-white print:p-0">{me && <AccountNav name={me.name ?? me.email} signOut={signOut} />}<main className="mx-auto w-full max-w-5xl px-4 sm:pt-6 print:max-w-none print:p-0">{children}</main></div>
 }

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { BillingFields } from '@/components/app/billing-fields'
 import { ActionForm } from '@/components/app/form'
 import { InvoiceDoc } from '@/components/app/invoice-doc'
-import { Badge, btn, btnQuiet, Card, Field, input, PageTitle } from '@/components/app/kit'
+import { Badge, btn, btnQuiet, Card, Field, input, Note, PageTitle, textLink } from '@/components/app/kit'
 import { PrintButton } from '@/components/app/print-button'
 import { requireStaff } from '@/lib/auth'
 import { getInvoice } from '@/lib/billing'
@@ -20,9 +20,9 @@ export default async function InvoicePage({ params }: PageProps<'/staff/invoices
   const left = i.total_paise - i.credited_paise, linkId = i.credits_id ?? i.replaced_by, id = <input type="hidden" name="id" value={i.id} />
   return (
     <>
-      <div className="print:hidden"><PageTitle action={<span className="flex items-center gap-3"><Badge value={i.state} /><PrintButton /></span>}>{i.number}</PageTitle>
-        <p className="mb-5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-brand">{i.booking_id && <Link href={`/staff/bookings/${i.booking_id}/`}>Open the booking</Link>}{i.membership_id && <Link href={`/staff/memberships/${i.membership_id}/`}>Open the membership</Link>}{linkId && related && <Link href={`/staff/invoices/${linkId}/`}>{i.credits_id ? 'Original invoice' : 'Corrected invoice'} {related.number}</Link>}{credits.map(c => <Link key={c.id} href={`/staff/invoices/${c.id}/`}>Credit note {c.number}</Link>)}</p>
-        {live && !i.seller.gstin && <p className="mb-5 border-l-4 border-amber-500 bg-amber-50 p-3 text-sm">This invoice has no GSTIN for Worksmith because none was set when it was issued. {admin ? <Link href="/staff/settings/" className="font-semibold underline">Add it in Settings</Link> : 'Ask an Admin to add it in Settings.'}</p>}</div>
+      <div className="print:hidden"><PageTitle path={[['Invoices', '/staff/invoices/']]} sub={i.buyer_name} action={<><Badge value={i.state} /><PrintButton /></>}>{i.number}</PageTitle>
+        <p className="mb-5 flex flex-wrap gap-x-5 gap-y-1 font-semibold text-brand-dark empty:hidden [&>a]:underline [&>a]:underline-offset-2">{i.booking_id && <Link href={`/staff/bookings/${i.booking_id}/`}>Open the booking</Link>}{i.membership_id && <Link href={`/staff/memberships/${i.membership_id}/`}>Open the membership</Link>}{linkId && related && <Link href={`/staff/invoices/${linkId}/`}>{i.credits_id ? 'Original invoice' : 'Corrected invoice'} {related.number}</Link>}{credits.map(c => <Link key={c.id} href={`/staff/invoices/${c.id}/`}>Credit note {c.number}</Link>)}</p>
+        {live && !i.seller.gstin && <Note className="mb-5">This invoice has no GSTIN for Worksmith because none was set when it was issued. {admin ? <Link href="/staff/settings/" className={textLink}>Add it in Settings</Link> : 'Ask an Admin to add it in Settings.'}</Note>}</div>
       <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr] print:block">
         <InvoiceDoc {...found} />
         {live && <div className="space-y-5 print:hidden">

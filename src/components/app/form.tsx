@@ -23,7 +23,7 @@ export function ActionForm({ action, children, className = '', confirm, guard = 
     document.addEventListener('click', leaving, true)
     return () => { window.removeEventListener('beforeunload', closing); document.removeEventListener('click', leaving, true) }
   }, [guard])
-  const place = guard ? 'sticky bottom-2 z-20 border bg-white p-3 shadow-lg ' : ''
+  const place = guard ? 'sticky bottom-20 z-20 rounded-lg border border-line bg-white p-3 shadow-lg lg:bottom-3 ' : ''
   return (
     <form action={submit} className={className} onInput={() => { unsaved.current = true }}
       onSubmit={e => {
@@ -34,8 +34,8 @@ export function ActionForm({ action, children, className = '', confirm, guard = 
         startTransition(() => submit(data))
       }}>
       <fieldset disabled={pending} inert={guard && pending} className="contents">{children}</fieldset>
-      {state?.error && <p role="alert" className={`${place}col-span-full mt-2 text-sm font-medium text-brand`}>{state.error}</p>}
-      {state?.ok && <p role="status" className={`${place}col-span-full mt-2 text-sm font-medium text-green-700`}>{state.ok}</p>}
+      {state?.error && <p role="alert" className={`${place}col-span-full mt-2 text-sm font-semibold text-brand-dark`}>{state.error}</p>}
+      {state?.ok && <p role="status" className={`${place}col-span-full mt-2 text-sm font-semibold text-good`}>{state.ok}</p>}
     </form>
   )
 }

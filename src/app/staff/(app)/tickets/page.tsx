@@ -1,5 +1,4 @@
-import Link from 'next/link'
-import { Badge, Card, Empty, PageTitle, Tabs } from '@/components/app/kit'
+import { Badge, Card, Empty, PageTitle, Table, Tabs, Who } from '@/components/app/kit'
 import { TicketForm } from '@/components/app/ticket-form'
 import { requireStaff } from '@/lib/auth'
 import { categoryName } from '@/lib/desk'
@@ -20,11 +19,11 @@ export default async function Tickets({ searchParams }: PageProps<'/staff/ticket
   if (error) throw new Error(error.message)
   return (
     <>
-      <PageTitle>Tickets</PageTitle>
+      <PageTitle sub={counts[0].count ? `${counts[0].count} to answer. The longest wait comes first.` : 'Nothing to answer right now.'}>Support</PageTitle>
       <Tabs current={current} items={tabs.map(([key, label], i) => ({ key, label, href: `/staff/tickets/?show=${key}`, count: counts[i]?.count ?? undefined }))} />
-      <div className="grid items-start gap-6 xl:grid-cols-[2fr_1fr]">
-        {data.length ? <ul className="space-y-2">{(data as unknown as Row[]).map(t => <li key={t.id}><Link href={`/staff/tickets/${t.id}/`} className="flex items-center justify-between gap-4 border border-black/10 bg-white p-4 hover:border-brand"><span className="min-w-0"><span className="block font-semibold break-words">{t.subject}</span><span className="block text-sm text-body">{t.customer ? t.customer.full_name ?? 'Customer' : 'Raised by staff'} · {categoryName(t.category)}</span><span className="text-sm text-body">{t.ref} · {fmtBoth(t.updated_at)}{t.owner && ` · ${t.owner.full_name ?? 'Assigned'}`}</span></span><Badge value={t.status} /></Link></li>)}</ul> : <Empty>Nothing here.</Empty>}
-        <Card title="New ticket"><p className="mb-4 text-sm text-body">For issues the team notices itself. Customers do not see these.</p><TicketForm staff /></Card>
+      <div className="grid items-start gap-6 xl:grid-cols-[1.9fr_1fr]">
+        {data.length ? <Card flush><Table label="Support requests" cols={[['Request', 'max-md:w-full'], ['From', 'max-md:text-body'], ['Last message', 'text-body max-md:text-sm'], ['Handled by', 'text-body max-md:text-sm'], ['Status', 'max-md:ml-auto']]} rows={(data as unknown as Row[]).map(t => ({ key: t.id, cells: [<Who key="w" photo={false} name={t.subject} sub={`${t.ref}, ${categoryName(t.category).toLowerCase()}`} href={`/staff/tickets/${t.id}/`} />, t.customer ? t.customer.full_name ?? 'Customer' : 'Staff', fmtBoth(t.updated_at), t.owner ? t.owner.full_name ?? 'Assigned' : <span key="n" className="max-md:hidden">Nobody yet</span>, <Badge key="b" value={t.status} />] }))} /></Card> : <Empty>Nothing here.</Empty>}
+        <Card title="New request"><p className="mb-4 text-[0.95rem] text-body">For problems the team notices itself. Customers do not see these.</p><TicketForm staff /></Card>
       </div>
     </>
   )

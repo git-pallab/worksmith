@@ -77,8 +77,8 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Storag
 
 **Redesign (approved 29 December 2026), in three steps:**
 1. **Website (built, not yet in the online demo):** new homepage, booking page with a week of days and an hour grid for each room, checkout, pricing, enquiry forms, facilities, about and blog.
-2. **Customer, reception and admin screens (next).**
-3. **New features (after step 2):** room calendar, floor plan, changing a booking, reports.
+2. **Customer, reception and admin screens (built, not yet in the online demo):** side menu and search for staff, bottom menu on phones, breadcrumbs, tables that become blocks on phones, a board for leads, and a Home screen for customers.
+3. **New features (next):** room calendar, floor plan, changing a booking, reports.
 
 WhatsApp is added after launch. The site can go live after phase 3 if phases 4 and 5 should follow later.
 
@@ -117,10 +117,11 @@ WhatsApp is added after launch. The site can go live after phase 3 if phases 4 a
 
 ## How the front desk works
 
-- Customers show a QR code: one on each booking, and a personal pass under More > My pass. The code is only the address of a staff page, so it shows nothing to anyone who is not signed in as staff. Reception scans it with a phone camera, or with a USB scanner into the Find box on Today. Without a code, Find also takes a name, phone, email or booking number.
-- Members are checked in once a day from their pass. Bookings are checked in separately, one by one.
+- Customers show a QR code: one on each booking, and a personal pass under Pass. The code is only the address of a staff page, so it shows nothing to anyone who is not signed in as staff. Reception scans it with a phone camera, or with a USB scanner into the search box at the top of every page (Ctrl K). On a phone or tablet it is under Find. Without a code, Find also takes a name, phone, email or booking number.
+- Members are checked in once a day from their pass, and the pass then shows them the time. Bookings are checked in separately, one by one.
 - Customers can invite visitors for days when they have a confirmed booking or an active membership, up to 20 a day. Reception marks arrivals and departures, and logs people who come without an invitation.
-- A ticket is "to answer" after the customer writes and "waiting for customer" after staff reply. Staff notes are never sent to the customer. Staff can also raise tickets of their own, which customers do not see.
+- Leads move between stages on the board under **Leads and tours**, by dragging or with the menu on the card. Lost leads, and leads won more than 30 days ago, are only in the list.
+- Support requests are called tickets in the code. A request is "to answer" after the customer writes and "waiting for customer" after staff reply. Staff notes are never sent to the customer. Staff can also add requests of their own, which customers do not see.
 - Announcements and events can be for all signed-in customers or for members only. Event seats cannot be overbooked.
 
 ## How the website content works

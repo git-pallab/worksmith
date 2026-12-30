@@ -41,7 +41,7 @@ const tests = {
     await go('desk', 'tara@test.in'); await go('desk', 'tara@test.in'); assert.equal((await all('select 1 from check_ins')).length, 1)
     assert.ok((await rpc('desk', 'pass_details', { p_user: ids.tara })).checked_in_at)
     await assert.rejects(go('desk', 'ravi@test.in'), /not_a_member/); await assert.rejects(go('tara', 'tara@test.in'), /not_allowed/)
-    assert.equal((await as('tara', 'select * from check_ins')).length, 0)
+    assert.equal((await as('tara', 'select * from check_ins')).length, 1, 'own check-in'); assert.equal((await as('asha', 'select * from check_ins')).length, 0, 'nobody else’s')
   },
   async 'visitors: members invite on membership days, others only for a booked day'() {
     await invite('tara', plus(3)); await assert.rejects(invite('tara', plus(80)), /no_visit_reason/); await assert.rejects(invite('ravi', plus(3)), /no_visit_reason/)

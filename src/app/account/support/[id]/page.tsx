@@ -1,8 +1,7 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { closeTicket, replyTicket } from '@/app/community-actions'
 import { ActionForm } from '@/components/app/form'
-import { Badge, btn, btnQuiet, Card, Field, input, PageTitle } from '@/components/app/kit'
+import { AccountTitle, Badge, btn, btnQuiet, Card, Field, input } from '@/components/app/kit'
 import { Thread } from '@/components/app/thread'
 import { requireMe } from '@/lib/auth'
 import { categoryName, type Message } from '@/lib/desk'
@@ -14,13 +13,11 @@ export default async function Ticket({ params }: PageProps<'/account/support/[id
   if (!t) notFound()
   const messages = t.ticket_messages as unknown as Message[], done = t.status === 'resolved'
   return (
-    <div className="space-y-5">
-      <PageTitle action={<Badge value={t.status} />}>{t.subject}</PageTitle>
-      <p className="text-sm text-body">{t.ref} · {categoryName(t.category)}</p>
+    <div className="max-w-2xl">
+      <AccountTitle back={['Support', '/account/support/']} here={t.ref} sub={`${t.ref}, ${categoryName(t.category).toLowerCase()}`} action={<Badge value={t.status} />}>{t.subject}</AccountTitle>
       <Thread messages={messages} />
-      <Card title={done ? 'Still not solved?' : 'Reply'}><ActionForm key={messages.length} action={replyTicket} className="grid gap-3"><input type="hidden" name="id" value={id} /><Field label="Message"><textarea name="body" rows={4} maxLength={4000} className={input} /></Field><button className={btn}>{done ? 'Send and reopen' : 'Send'}</button></ActionForm>
+      <Card title={done ? 'Still not solved?' : 'Reply'} className="mt-5"><ActionForm key={messages.length} action={replyTicket} className="grid gap-3"><input type="hidden" name="id" value={id} /><Field label="Message"><textarea name="body" rows={4} maxLength={4000} className={input} /></Field><button className={btn}>{done ? 'Send and reopen' : 'Send'}</button></ActionForm>
         {!done && <ActionForm action={closeTicket} className="mt-3 grid"><input type="hidden" name="id" value={id} /><button className={btnQuiet}>This is solved</button></ActionForm>}</Card>
-      <Link href="/account/support/" className="inline-block py-2 font-semibold text-brand">Back to all requests</Link>
     </div>
   )
 }

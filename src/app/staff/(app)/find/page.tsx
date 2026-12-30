@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BookingList, bookingFields, type BookingRow } from '@/components/app/booking-list'
+import { BookingTable, bookingFields, type BookingRow } from '@/components/app/booking-list'
 import { FindForm } from '@/components/app/find-form'
-import { Empty, PageTitle } from '@/components/app/kit'
+import { Card, Empty, PageTitle, textLink, Who } from '@/components/app/kit'
 import { MemberCheckIn } from '@/components/app/member-check-in'
-import { VisitorList } from '@/components/app/visitor-list'
+import { VisitorRows } from '@/components/app/visitor-list'
 import { requireStaff } from '@/lib/auth'
 import { type Visitor, visitorFields } from '@/lib/desk'
 import { isoDay } from '@/lib/format'
@@ -23,7 +23,7 @@ export default async function Find({ searchParams }: PageProps<'/staff/find'>) {
     const { data } = await db.from('bookings').select('id').eq('ref', q.toUpperCase().replace(/^WS-?/, 'WS-')).maybeSingle()
     if (data) redirect(`/staff/bookings/${data.id}/`)
   }
-  if (!q) return <><PageTitle>Find someone</PageTitle><FindForm focus /><Empty>Scan a customer’s code, or type a name, phone, email or booking number.</Empty></>
+  if (!q) return <><PageTitle sub="Type a name, phone, email or booking number.">Find someone</PageTitle><FindForm focus /><Card title="Scanning a customer’s code" className="max-w-2xl"><ul className="space-y-2 text-body"><li><strong className="text-ink">With a phone:</strong> open the phone’s camera and point it at the code. The booking or the member opens here.</li><li><strong className="text-ink">With a USB scanner:</strong> click the search box, then scan.</li></ul></Card></>
   const like = (...columns: string[]) => columns.map(c => `${c}.ilike."%${q}%"`).join(',')
   const [bookings, members, visitors, inToday] = await Promise.all([
     db.from('bookings').select(bookingFields).eq('status', 'confirmed').overlaps('during', `[${today}T00:00:00+05:30,)`).or(like('ref', 'customer_name', 'customer_email', 'customer_phone')).order('during').limit(20),
@@ -37,10 +37,10 @@ export default async function Find({ searchParams }: PageProps<'/staff/find'>) {
   return (
     <>
       <PageTitle>Find someone</PageTitle><FindForm key={q} q={q} focus />
-      {!team.length && !bookings.data!.length && !visitors.data!.length && <Empty>Nobody matches “{q}”. <Link href={`/staff/bookings/?q=${encodeURIComponent(q)}`} className="font-semibold text-brand underline">Search all bookings</Link></Empty>}
-      {team.length > 0 && <section className="mb-8"><h2 className="mb-3 text-lg">Members</h2><ul className="space-y-2">{team.map(m => <li key={m.email} className="flex flex-wrap items-center justify-between gap-3 border border-black/10 bg-white p-4"><Link href={`/staff/memberships/${m.membership}/`} className="hover:text-brand"><span className="block font-semibold">{m.name ?? m.email}</span><span className="text-sm text-body">{m.companies.name} · {m.email}</span></Link><MemberCheckIn company={m.company_id} email={m.email} at={inToday.data!.find(c => c.company_id === m.company_id && c.email === m.email)?.at ?? null} /></li>)}</ul></section>}
-      {bookings.data!.length > 0 && <section className="mb-8"><h2 className="mb-3 text-lg">Bookings from today</h2><BookingList rows={bookings.data as unknown as BookingRow[]} empty="" /></section>}
-      {visitors.data!.length > 0 && <section><h2 className="mb-3 text-lg">Visitors today</h2><VisitorList rows={visitors.data as Visitor[]} today empty="" /></section>}
+      {!team.length && !bookings.data!.length && !visitors.data!.length && <Empty>Nobody matches “{q}”. <Link href={`/staff/bookings/?q=${encodeURIComponent(q)}`} className={textLink}>Search all bookings</Link></Empty>}
+      {team.length > 0 && <Card flush title="Members" className="mb-5"><ul className="divide-y divide-line border-t border-line">{team.map(m => <li key={m.email} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"><Who name={m.name ?? m.email} sub={`${m.companies.name}, ${m.email}`} href={`/staff/memberships/${m.membership}/`} /><MemberCheckIn company={m.company_id} email={m.email} at={inToday.data!.find(c => c.company_id === m.company_id && c.email === m.email)?.at ?? null} /></li>)}</ul></Card>}
+      {bookings.data!.length > 0 && <Card flush title="Bookings from today" className="mb-5"><BookingTable rows={bookings.data as unknown as BookingRow[]} empty="" /></Card>}
+      {visitors.data!.length > 0 && <Card flush title="Visitors today"><VisitorRows rows={visitors.data as Visitor[]} today empty="" /></Card>}
     </>
   )
 }

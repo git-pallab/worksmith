@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { ActionForm } from '@/components/app/form'
 import { InvoiceList, invoiceRow } from '@/components/app/invoice-list'
-import { btn, btnQuiet, Card, Field, input, PageTitle, Tabs } from '@/components/app/kit'
+import { btn, btnDark, btnQuiet, Card, Field, input, PageTitle, Tabs } from '@/components/app/kit'
+import { Icon } from '@/components/icon'
 import { requireStaff } from '@/lib/auth'
 import { isoDay } from '@/lib/format'
 import { userClient } from '@/lib/supabase/server'
@@ -20,9 +21,9 @@ export default async function Invoices({ searchParams }: PageProps<'/staff/invoi
   if (error) throw new Error(error.message)
   return (
     <>
-      <PageTitle action={<Link href="/staff/invoices/new/" className={btn}>New invoice</Link>}>Invoices</PageTitle>
-      <form className="mb-5 grid items-end gap-3 sm:grid-cols-[1fr_auto]"><input type="hidden" name="show" value={show} /><Field label="Invoice number, customer, email or GSTIN"><input name="q" defaultValue={q} className={input} /></Field><button className={btn}>Search</button></form>
+      <PageTitle action={<Link href="/staff/invoices/new/" className={btn}><Icon name="plus" className="size-4.5" />New invoice</Link>}>Invoices</PageTitle>
       <Tabs current={show} items={Object.entries(tabs).map(([key, [label]]) => ({ key, label, href: `/staff/invoices/${key && `?show=${key}`}` }))} />
+      <form className="mb-4 flex max-w-2xl gap-2"><input type="hidden" name="show" value={show} /><input name="q" defaultValue={q} aria-label="Invoice number, customer, email or GSTIN" placeholder="Invoice number, customer, email or GSTIN" className={input} /><button className={btnDark}>Search</button></form>
       <InvoiceList rows={data as never} base="/staff/invoices/" empty="No invoices here." />
       {data.length === 100 && <p className="mt-4 text-sm text-body">Showing the latest 100. Use the search to narrow the list.</p>}
       {me.role === 'admin' && <div className="mt-8 grid items-start gap-5 xl:grid-cols-2">

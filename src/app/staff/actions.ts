@@ -8,6 +8,7 @@ import { call, done, edited, paise, readBilling, text } from '@/lib/form'
 import { gstinValid } from '@/lib/gst'
 import { normalizePhone } from '@/lib/lead-schema'
 import { explain, type Result } from '@/lib/result'
+import { leadStatuses } from '@/lib/staff'
 import { adminClient, userClient } from '@/lib/supabase/server'
 
 // The database checks the person's role on every one of these calls. Server-side checks
@@ -58,6 +59,11 @@ export async function decideCancellation(_: Result, f: FormData): Promise<Result
 
 export async function updateLead(_: Result, f: FormData) {
   return edited((await userClient()).from('leads').update({ status: text(f, 'status'), staff_notes: text(f, 'notes', 4000) || null }).eq('id', f.get('id')).select('id'))
+}
+/** The same as Follow up on the lead's page, but it leaves the notes alone. */
+export async function moveLead(id: string, status: string): Promise<Result> {
+  if (!z.uuid().safeParse(id).success || !leadStatuses.includes(status)) return { error: 'Please reload the page and try again.' }
+  return edited((await userClient()).from('leads').update({ status }).eq('id', id).select('id'))
 }
 export async function sendQuote(_: Result, f: FormData): Promise<Result> {
   const price = paise(text(f, 'price')), quantity = Number(f.get('quantity')), description = text(f, 'description', 2000)

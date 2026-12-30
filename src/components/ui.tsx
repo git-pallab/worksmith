@@ -26,9 +26,9 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 /** The path to this page. The last item is the page itself. */
-export const Crumbs = ({ items }: { items: [label: string, href?: string][] }) => (
+export const Crumbs = ({ items, home = '/' }: { items: [label: string, href?: string][]; home?: string }) => (
   <nav aria-label="Breadcrumb"><ol className="flex flex-wrap items-center gap-x-2 text-[0.95rem]">
-    {[['Home', '/'] as [string, string?], ...items].map(([label, href], i, all) => (
+    {[['Home', home] as [string, string?], ...items].map(([label, href], i, all) => (
       <li key={label} className="flex min-w-0 items-center gap-2">
         {i > 0 && <Icon name="chevron-right" className="size-3.5 text-body" />}
         {i < all.length - 1 && href ? <Link href={href} className="py-1.5 text-body hover:text-brand-dark hover:underline">{label}</Link> : <span aria-current="page" className="truncate py-1.5 font-semibold">{label}</span>}

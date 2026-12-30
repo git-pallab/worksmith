@@ -5,5 +5,5 @@ import { getBookable } from '@/lib/catalog'
 
 export default async function New() {
   await requireStaff()
-  return <><PageTitle>New booking</PageTitle><StaffBooking {...await getBookable()} /></>
+  return <><PageTitle path={[['Bookings', '/staff/bookings/']]} sub="For people at the desk or on the phone.">New booking</PageTitle><StaffBooking {...await getBookable()} /></>
 }
